@@ -1,8 +1,5 @@
 package runtime.bestiary.domain;
 
-import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
-
-import java.util.Locale;
 import runtime.dice.DiceRoller;
 
 import java.util.function.Function;
@@ -20,16 +17,5 @@ public enum BehaviorType {
 
     public CreatureBehavior createBehavior(DiceRoller dice) {
         return behaviorFactory.apply(dice);
-    }
-
-    public static BehaviorType fromCode(String code) {
-        if (code == null || code.isBlank()) {
-            throw new InvalidCreatureDefinitionException("Le type de comportement est obligatoire.");
-        }
-        try {
-            return valueOf(code.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException unknownCode) {
-            throw new InvalidCreatureDefinitionException("Comportement inconnu : " + code);
-        }
     }
 }
