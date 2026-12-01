@@ -1,5 +1,7 @@
 package runtime.game.domain;
 
+import runtime.lobby.domain.partOfLobby.LobbyId;
+
 import java.util.Objects;
 
 public class Game {

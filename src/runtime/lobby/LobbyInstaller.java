@@ -6,6 +6,7 @@ import runtime.lobby.api.LobbyExceptionMapper;
 import runtime.lobby.api.LobbyNotFoundExceptionMapper;
 import runtime.lobby.api.LobbyResource;
 import runtime.lobby.api.LobbyResponseMapper;
+import runtime.lobby.api.NotHostExceptionMapper;
 import runtime.lobby.application.GetLobbyUseCase;
 import runtime.lobby.application.JoinLobbyUseCase;
 import runtime.lobby.application.LeaveLobbyUseCase;
@@ -35,6 +36,10 @@ public class LobbyInstaller {
         this.playerPseudonyms = playerPseudonyms;
     }
 
+    public LobbyRepository lobbyRepository() {
+        return lobbyRepository;
+    }
+
     public void install(ResourceConfig resourceConfig) {
         LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerPseudonyms);
         LeaveLobbyUseCase leaveLobbyUseCase = new LeaveLobbyUseCase(new InMemoryLobbyRoomRepository());
@@ -47,6 +52,7 @@ public class LobbyInstaller {
         resourceConfig.register(ApiExceptionMapper.class);
         resourceConfig.register(new LobbyExceptionMapper());
         resourceConfig.register(new LobbyNotFoundExceptionMapper());
+        resourceConfig.register(new NotHostExceptionMapper());
 
         resourceConfig.register(new AbstractBinder() {
             @Override

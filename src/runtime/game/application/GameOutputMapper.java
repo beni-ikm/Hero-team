@@ -9,7 +9,7 @@ public class GameOutputMapper {
                 game.id().value(),
                 game.lobbyId().value(),
                 game.party().members().stream()
-                        .map(member -> new GameHeroOutput(
+                        .map(member -> new GameOutput.Hero(
                                 member.heroId().value(), member.playerId().value()))
                         .toList());
     }

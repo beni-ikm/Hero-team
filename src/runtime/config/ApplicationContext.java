@@ -3,6 +3,7 @@ package runtime.config;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import runtime.equipment.EquipmentInstaller;
+import runtime.game.GameInstaller;
 import runtime.lobby.LobbyInstaller;
 import runtime.player.PlayerInstaller;
 
@@ -18,7 +19,9 @@ public class ApplicationContext {
 
         new EquipmentInstaller().install(resourceConfig);
         playerInstaller.install(resourceConfig);
-        new LobbyInstaller(playerInstaller.playerRepository()).install(resourceConfig);
+        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerInstaller.playerRepository());
+        lobbyInstaller.install(resourceConfig);
+        new GameInstaller(lobbyInstaller.lobbyRepository()).install(resourceConfig);
 
         return resourceConfig;
     }

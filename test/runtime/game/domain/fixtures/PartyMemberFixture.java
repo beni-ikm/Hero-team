@@ -1,8 +1,8 @@
 package runtime.game.domain.fixtures;
 
-import runtime.game.domain.HeroId;
 import runtime.game.domain.PartyMember;
-import runtime.game.domain.PlayerId;
+import runtime.lobby.domain.partOfLobby.HeroId;
+import runtime.lobby.domain.partOfLobby.PlayerId;
 
 import java.util.List;
 import java.util.stream.IntStream;

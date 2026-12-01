@@ -5,10 +5,9 @@ import org.mockito.ArgumentCaptor;
 import runtime.game.domain.Game;
 import runtime.game.domain.GameFactory;
 import runtime.game.domain.GameRepository;
-import runtime.game.domain.LaunchedLobby;
-import runtime.game.domain.LobbyGateway;
-import runtime.game.domain.LobbyId;
-import runtime.game.domain.PlayerId;
+import runtime.lobby.domain.Lobby;
+import runtime.lobby.domain.LobbyRepository;
+import runtime.lobby.domain.exception.NotHostException;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,49 +16,48 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static runtime.game.domain.fixtures.LaunchedLobbyFixture.LOBBY_ID;
-import static runtime.game.domain.fixtures.LaunchedLobbyFixture.PARTY_SIZE;
-import static runtime.game.domain.fixtures.LaunchedLobbyFixture.aLaunchedLobby;
+import static runtime.lobby.domain.fixtures.LobbyBuilder.GUEST;
+import static runtime.lobby.domain.fixtures.LobbyBuilder.HOST;
+import static runtime.lobby.domain.fixtures.LobbyBuilder.LOBBY_ID;
+import static runtime.lobby.domain.fixtures.LobbyBuilder.aLobby;
 
 class StartGameUseCaseTest {
 
-    private static final PlayerId REQUESTER_ID = new PlayerId("p-7f3a");
-    private static final RuntimeException LOBBY_REFUSES_TO_START = new RuntimeException();
-
-    private final LobbyGateway lobbyGateway = mock(LobbyGateway.class);
+    private final LobbyRepository lobbyRepository = mock(LobbyRepository.class);
     private final GameRepository gameRepository = mock(GameRepository.class);
     private final StartGameUseCase useCase = new StartGameUseCase(
-            lobbyGateway, new GameFactory(), gameRepository, new GameOutputMapper());
+            lobbyRepository, new GameFactory(), gameRepository, new GameOutputMapper());
 
-    private final StartGameCommand command =
-            new StartGameCommand(REQUESTER_ID.value(), LOBBY_ID.value());
+    private final Lobby readyLobby = aLobby().withGuest().withHostReady().withGuestReady().build();
 
     @Test
-    void execute_lobbyLaunched_savesTheGameOfThatLobby() {
-        LaunchedLobby lobby = aLaunchedLobby();
-        when(lobbyGateway.launch(LOBBY_ID, REQUESTER_ID)).thenReturn(lobby);
+    void execute_byTheHost_savesTheStartedLobbyAndTheNewGame() {
+        when(lobbyRepository.fetchById(LOBBY_ID)).thenReturn(readyLobby);
 
-        useCase.execute(command);
+        useCase.execute(new StartGameCommand(HOST.value(), LOBBY_ID.value()));
 
-        ArgumentCaptor<Game> saved = ArgumentCaptor.forClass(Game.class);
-        verify(gameRepository).save(saved.capture());
-        assertThat(saved.getValue().lobbyId()).isEqualTo(LOBBY_ID);
+        verify(lobbyRepository).save(readyLobby);
+        ArgumentCaptor<Game> savedGame = ArgumentCaptor.forClass(Game.class);
+        verify(gameRepository).save(savedGame.capture());
+        assertThat(savedGame.getValue().lobbyId()).isEqualTo(LOBBY_ID);
     }
 
     @Test
-    void execute_lobbyLaunched_returnsEverySelectedHero() {
-        when(lobbyGateway.launch(LOBBY_ID, REQUESTER_ID)).thenReturn(aLaunchedLobby());
+    void execute_byTheHost_returnsEverySelectedHero() {
+        when(lobbyRepository.fetchById(LOBBY_ID)).thenReturn(readyLobby);
 
-        GameOutput output = useCase.execute(command);
+        GameOutput output = useCase.execute(new StartGameCommand(HOST.value(), LOBBY_ID.value()));
 
-        assertThat(output.heroes()).hasSize(PARTY_SIZE);
+        assertThat(output.heroes()).hasSize(readyLobby.playerCount());
     }
 
     @Test
-    void execute_lobbyRefusesToStart_isRefusedAndNothingIsSaved() {
-        when(lobbyGateway.launch(LOBBY_ID, REQUESTER_ID)).thenThrow(LOBBY_REFUSES_TO_START);
+    void execute_byAPlayerWhoIsNotTheHost_isRefusedAndNothingIsSaved() {
+        when(lobbyRepository.fetchById(LOBBY_ID)).thenReturn(readyLobby);
 
-        assertThrows(RuntimeException.class, () -> useCase.execute(command));
+        assertThrows(NotHostException.class,
+                () -> useCase.execute(new StartGameCommand(GUEST.value(), LOBBY_ID.value())));
+        verify(lobbyRepository, never()).save(any(Lobby.class));
         verify(gameRepository, never()).save(any(Game.class));
     }
 }
