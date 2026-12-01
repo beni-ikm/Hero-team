@@ -5,12 +5,17 @@ import runtime.lobby.domain.exception.AlreadyMemberException;
 import runtime.lobby.domain.exception.GameAlreadyStartedException;
 import runtime.lobby.domain.exception.LobbyClosedException;
 import runtime.lobby.domain.exception.LobbyFullException;
+import runtime.lobby.domain.exception.NotHostException;
+import runtime.lobby.domain.exception.PlayersNotReadyException;
+import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
 import runtime.lobby.domain.partOfLobby.PlayerId;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Lobby {
 
@@ -19,12 +24,19 @@ public class Lobby {
     private final LobbyId id;
     private final PlayerId host;
     private final List<PlayerId> members;
-    private final LobbyStatus status;
+    private final Map<PlayerId, HeroId> selectedHeroes;
+    private LobbyStatus status;
 
     public Lobby(LobbyId id, PlayerId host, List<PlayerId> members, LobbyStatus status) {
+        this(id, host, members, Map.of(), status);
+    }
+
+    public Lobby(LobbyId id, PlayerId host, List<PlayerId> members,
+                 Map<PlayerId, HeroId> selectedHeroes, LobbyStatus status) {
         this.id = id;
         this.host = host;
         this.members = new ArrayList<>(members);
+        this.selectedHeroes = new LinkedHashMap<>(selectedHeroes);
         this.status = status;
     }
 
@@ -35,6 +47,14 @@ public class Lobby {
     public List<PlayerId> members() {return List.copyOf(members); }
 
     public LobbyStatus status() {return status;}
+
+    public Map<PlayerId, HeroId> selectedHeroes() {
+        Map<PlayerId, HeroId> heroesInJoinOrder = new LinkedHashMap<>();
+        members.stream()
+                .filter(selectedHeroes::containsKey)
+                .forEach(member -> heroesInJoinOrder.put(member, selectedHeroes.get(member)));
+        return heroesInJoinOrder;
+    }
 
     public int playerCount() {return members.size();}
 
@@ -63,6 +83,26 @@ public class Lobby {
         }
         members.add(playerId);
     }
+
+    public void start(PlayerId requester) {
+        if (status.isStarted()) {
+            throw new GameAlreadyStartedException();
+        }
+        if (!status.isOpen()) {
+            throw new LobbyClosedException();
+        }
+        if (!isHost(requester)) {
+            throw new NotHostException();
+        }
+        if (!everyMemberHasSelectedAHero()) {
+            throw new PlayersNotReadyException();
+        }
+        status = LobbyStatus.started();
+    }
+
+    private boolean isHost(PlayerId playerId) {return host.equals(playerId);}
+
+    private boolean everyMemberHasSelectedAHero() {return members.stream().allMatch(selectedHeroes::containsKey);}
 
     private boolean hasAvailableSeat() {return availableSeats() > 0;}
 }
