@@ -30,6 +30,7 @@ import static com.google.common.truth.Truth.assertThat;
 class LobbyResourceTest extends JerseyTest {
 
     private static final String ARIA_TOKEN = "Bearer token-p-7f3a";
+    private static final String BRAM_TOKEN = "Bearer token-p-91bc";
     private static final PlayerId ARIA = new PlayerId("p-7f3a");
 
     private InMemoryLobbyRepository lobbyRepository;
@@ -83,6 +84,37 @@ class LobbyResourceTest extends JerseyTest {
     @Test
     void unknownLobby_isNotFound() {
         Response response = target("lobbies/l-404").request().header(HttpHeaders.AUTHORIZATION, ARIA_TOKEN).get();
+
+        assertThat(response.getStatus()).isEqualTo(404);
+        assertThat(response.readEntity(ApiError.class).error()).isEqualTo("LOBBY_NOT_FOUND");
+    }
+
+    @Test
+    void joinLobby_isCreatedWithLocationAndUpdatedLobby() {
+        Response response = target("lobbies/l-12/players").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
+
+        assertThat(response.getStatus()).isEqualTo(201);
+        assertThat(response.getLocation().getPath()).isEqualTo("/lobbies/l-12/players/p-91bc");
+        LobbyResponse lobby = response.readEntity(LobbyResponse.class);
+        assertThat(lobby.availableSeats()).isEqualTo(2);
+    }
+
+    @Test
+    void joinLobbyTwice_isAConflict() {
+        target("lobbies/l-12/players").request().header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
+
+        Response response = target("lobbies/l-12/players").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
+
+        assertThat(response.getStatus()).isEqualTo(409);
+        assertThat(response.readEntity(ApiError.class).error()).isEqualTo("ALREADY_MEMBER");
+    }
+
+    @Test
+    void joinUnknownLobby_isNotFound() {
+        Response response = target("lobbies/l-404/players").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
 
         assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.readEntity(ApiError.class).error()).isEqualTo("LOBBY_NOT_FOUND");

@@ -34,9 +34,8 @@ public class InMemoryLobbyRepository implements LobbyRepository {
     @Override
     public boolean existsOpenLobbyByMember(PlayerId playerId) {
 
-        return lobbies.values().stream()
-                .anyMatch(lobby -> lobby.open()
-                && lobby.members().contains(playerId.value()));
+        return findAll().stream()
+                .anyMatch(lobby -> lobby.isOpen() && lobby.hasMember(playerId));
     }
 
     @Override

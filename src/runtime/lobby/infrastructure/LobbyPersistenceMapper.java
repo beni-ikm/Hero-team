@@ -1,6 +1,7 @@
 package runtime.lobby.infrastructure;
 
 import runtime.lobby.domain.Lobby;
+import runtime.lobby.domain.LobbyState;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
 import runtime.lobby.domain.partOfLobby.PlayerId;
@@ -15,7 +16,7 @@ public class LobbyPersistenceMapper {
                 lobby.members().stream()
                         .map(PlayerId::value)
                         .toList(),
-                lobby.status().valueToString().equals("OPEN")
+                lobby.status().valueToString()
         );
     }
 
@@ -27,7 +28,7 @@ public class LobbyPersistenceMapper {
                 model.members().stream()
                         .map(PlayerId::new)
                         .toList(),
-                model.open() ? LobbyStatus.open() : LobbyStatus.close()
+                new LobbyStatus(LobbyState.valueOf(model.state()))
         );
     }
 

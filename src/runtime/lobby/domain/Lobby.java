@@ -1,6 +1,10 @@
 package runtime.lobby.domain;
 
 
+import runtime.lobby.domain.exception.AlreadyMemberException;
+import runtime.lobby.domain.exception.GameAlreadyStartedException;
+import runtime.lobby.domain.exception.LobbyClosedException;
+import runtime.lobby.domain.exception.LobbyFullException;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
 import runtime.lobby.domain.partOfLobby.PlayerId;
@@ -39,6 +43,26 @@ public class Lobby {
     public int availableSeats() {return MAX_PLAYERS - members.size();}
 
     public boolean isJoinable() {return status.isOpen() && hasAvailableSeat();}
+
+    public boolean isOpen() {return status.isOpen();}
+
+    public boolean hasMember(PlayerId playerId) {return members.contains(playerId);}
+
+    public void join(PlayerId playerId) {
+        if (status.isStarted()) {
+            throw new GameAlreadyStartedException();
+        }
+        if (!status.isOpen()) {
+            throw new LobbyClosedException();
+        }
+        if (hasMember(playerId)) {
+            throw new AlreadyMemberException();
+        }
+        if (!hasAvailableSeat()) {
+            throw new LobbyFullException();
+        }
+        members.add(playerId);
+    }
 
     private boolean hasAvailableSeat() {return availableSeats() > 0;}
 }

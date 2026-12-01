@@ -7,6 +7,7 @@ import runtime.lobby.api.LobbyNotFoundExceptionMapper;
 import runtime.lobby.api.LobbyResource;
 import runtime.lobby.api.LobbyResponseMapper;
 import runtime.lobby.application.GetLobbyUseCase;
+import runtime.lobby.application.JoinLobbyUseCase;
 import runtime.lobby.application.LeaveLobbyUseCase;
 import runtime.lobby.application.ListJoinableLobbiesUseCase;
 import runtime.lobby.application.LobbyOutputMapper;
@@ -40,6 +41,7 @@ public class LobbyInstaller {
         ListJoinableLobbiesUseCase listJoinableLobbiesUseCase =
                 new ListJoinableLobbiesUseCase(lobbyRepository, outputMapper);
         GetLobbyUseCase getLobbyUseCase = new GetLobbyUseCase(lobbyRepository, outputMapper);
+        JoinLobbyUseCase joinLobbyUseCase = new JoinLobbyUseCase(lobbyRepository, outputMapper);
 
         resourceConfig.register(LobbyResource.class);
         resourceConfig.register(ApiExceptionMapper.class);
@@ -52,6 +54,7 @@ public class LobbyInstaller {
                 bind(leaveLobbyUseCase).to(LeaveLobbyUseCase.class);
                 bind(listJoinableLobbiesUseCase).to(ListJoinableLobbiesUseCase.class);
                 bind(getLobbyUseCase).to(GetLobbyUseCase.class);
+                bind(joinLobbyUseCase).to(JoinLobbyUseCase.class);
                 bind(new LobbyResponseMapper()).to(LobbyResponseMapper.class);
             }
         });
