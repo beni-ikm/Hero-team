@@ -2,7 +2,7 @@ package runtime.config;
 
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
-import runtime.equipment.EquipmentInstaller;
+import runtime.equipmentV2.EquipmentInstaller;
 import runtime.lobby.LobbyInstaller;
 import runtime.player.PlayerInstaller;
 

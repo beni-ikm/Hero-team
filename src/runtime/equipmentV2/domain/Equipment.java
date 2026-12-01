@@ -1,5 +1,6 @@
 package runtime.equipmentV2.domain;
 
+import runtime.equipmentV2.domain.exception.InvalidEquipmentException;
 import runtime.equipmentV2.domain.partofequipment.*;
 
 import java.util.Objects;
@@ -34,7 +35,7 @@ public class Equipment {
         this.category = category;
         this.baseArmorClass = baseArmorClass;
         this.healing = healing;
-        ensureConsistentWithType();;
+        ensureConsistentWithType();
 
     }
 
@@ -47,6 +48,9 @@ public class Equipment {
             case POTION ->  healing != null
                     && damageDie == null && ability == null && category == null && baseArmorClass == null;
         };
+        if (!consistent) {
+            throw new InvalidEquipmentException(type);
+        }
     }
 
 
