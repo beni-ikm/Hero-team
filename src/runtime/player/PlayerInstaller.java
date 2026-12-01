@@ -13,6 +13,12 @@ import runtime.shared.api.TokenAuthenticator;
 
 public class PlayerInstaller {
 
+    private final PlayerRepository playerRepository = new InMemoryPlayerRepository();
+
+    public PlayerRepository playerRepository() {
+        return playerRepository;
+    }
+
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(PlayerResource.class);
         resourceConfig.register(ApiExceptionMapper.class);
@@ -20,8 +26,8 @@ public class PlayerInstaller {
         resourceConfig.register(new AbstractBinder() {
             @Override
             protected void configure() {
-                bind(InMemoryPlayerRepository.class).to(PlayerRepository.class).in(Singleton.class);
-                bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
+                bind(playerRepository).to(PlayerRepository.class);
+                bind(new GetPlayerProfileUseCase(playerRepository)).to(GetPlayerProfileUseCase.class);
                 bind(DevTokenAuthenticator.class).to(TokenAuthenticator.class).in(Singleton.class);
             }
         });
