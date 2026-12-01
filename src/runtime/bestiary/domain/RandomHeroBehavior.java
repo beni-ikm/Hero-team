@@ -1,4 +1,6 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
+
+import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import runtime.combat.Combatant;
 
@@ -15,7 +17,7 @@ public class RandomHeroBehavior implements CreatureBehavior {
 
     public RandomHeroBehavior(Random random) {
         if (random == null) {
-            throw new DefinitionCreatureInvalideException("Le générateur aléatoire est obligatoire.");
+            throw new InvalidCreatureDefinitionException("Le générateur aléatoire est obligatoire.");
         }
         this.random = random;
     }

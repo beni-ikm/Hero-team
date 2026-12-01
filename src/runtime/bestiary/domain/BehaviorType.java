@@ -1,4 +1,6 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
+
+import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import java.util.Locale;
 import java.util.function.Supplier;
@@ -20,12 +22,12 @@ public enum BehaviorType {
 
     public static BehaviorType fromCode(String code) {
         if (code == null || code.isBlank()) {
-            throw new DefinitionCreatureInvalideException("Le type de comportement est obligatoire.");
+            throw new InvalidCreatureDefinitionException("Le type de comportement est obligatoire.");
         }
         try {
             return valueOf(code.trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException unknownCode) {
-            throw new DefinitionCreatureInvalideException("Comportement inconnu : " + code);
+            throw new InvalidCreatureDefinitionException("Comportement inconnu : " + code);
         }
     }
 }
