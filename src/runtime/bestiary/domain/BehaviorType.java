@@ -3,21 +3,23 @@ package runtime.bestiary.domain;
 import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import java.util.Locale;
-import java.util.function.Supplier;
+import runtime.dice.DiceRoller;
+
+import java.util.function.Function;
 
 public enum BehaviorType {
-    WEAKEST_HERO(WeakestHeroBehavior::new),
-    STRONGEST_HERO(StrongestHeroBehavior::new),
+    WEAKEST_HERO(dice -> new WeakestHeroBehavior()),
+    STRONGEST_HERO(dice -> new StrongestHeroBehavior()),
     RANDOM_HERO(RandomHeroBehavior::new);
 
-    private final Supplier<CreatureBehavior> behaviorSupplier;
+    private final Function<DiceRoller, CreatureBehavior> behaviorFactory;
 
-    BehaviorType(Supplier<CreatureBehavior> behaviorSupplier) {
-        this.behaviorSupplier = behaviorSupplier;
+    BehaviorType(Function<DiceRoller, CreatureBehavior> behaviorFactory) {
+        this.behaviorFactory = behaviorFactory;
     }
 
-    public CreatureBehavior createBehavior() {
-        return behaviorSupplier.get();
+    public CreatureBehavior createBehavior(DiceRoller dice) {
+        return behaviorFactory.apply(dice);
     }
 
     public static BehaviorType fromCode(String code) {

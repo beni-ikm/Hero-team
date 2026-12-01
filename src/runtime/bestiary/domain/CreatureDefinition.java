@@ -1,5 +1,7 @@
 package runtime.bestiary.domain;
 
+import runtime.dice.DiceRoller;
+
 import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 public record CreatureDefinition(
@@ -32,7 +34,7 @@ public record CreatureDefinition(
         }
     }
 
-    public Creature spawn(String id) {
-        return new Creature(id, this, behaviorType.createBehavior());
+    public Creature spawn(String id, DiceRoller dice) {
+        return new Creature(id, this, behaviorType.createBehavior(dice));
     }
 }

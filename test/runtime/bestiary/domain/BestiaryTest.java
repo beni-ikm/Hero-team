@@ -8,7 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BestiaryTest {
 
-    private final Bestiary bestiary = new Bestiary(CreatureFixtures.sourceOf(CreatureFixtures.goblin()));
+    private final Bestiary bestiary = new Bestiary(
+            CreatureFixtures.sourceOf(CreatureFixtures.goblin()), CreatureFixtures.ALWAYS_ONE);
 
     @Test
     void createCreature_usesTheDefinitionIgnoringCase() {
