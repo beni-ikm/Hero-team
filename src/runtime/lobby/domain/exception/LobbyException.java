@@ -1,7 +1,15 @@
 package runtime.lobby.domain.exception;
 
-public class LobbyException extends RuntimeException {
-    public LobbyException(String message) {
+public abstract class LobbyException extends RuntimeException {
+
+    private final String code;
+
+    protected LobbyException(String code, String message) {
         super(message);
+        this.code = code;
+    }
+
+    public String code() {
+        return code;
     }
 }

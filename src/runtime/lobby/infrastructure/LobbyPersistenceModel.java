@@ -6,4 +6,4 @@ public record LobbyPersistenceModel(
         String id,
         String host,
         List<String> members,
-        boolean open) {}
+        String state) {}
