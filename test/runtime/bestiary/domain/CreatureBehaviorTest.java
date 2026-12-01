@@ -28,6 +28,20 @@ class CreatureBehaviorTest {
     }
 
     @Test
+    void randomHeroBehavior_rollsADieWithOneFacePerActiveHero() {
+        RandomHeroBehavior behavior = new RandomHeroBehavior(faces -> faces);
+
+        assertThat(behavior.chooseTarget(participants)).hasValue(woundedHero);
+    }
+
+    @Test
+    void randomHeroBehavior_neverTargetsAKnockedOutHeroOrACreature() {
+        RandomHeroBehavior behavior = new RandomHeroBehavior(faces -> 1);
+
+        assertThat(behavior.chooseTarget(participants)).hasValue(healthyHero);
+    }
+
+    @Test
     void noActiveHero_meansNoTarget() {
         assertThat(new WeakestHeroBehavior().chooseTarget(List.of(knockedOutHero, otherCreature))).isEmpty();
     }

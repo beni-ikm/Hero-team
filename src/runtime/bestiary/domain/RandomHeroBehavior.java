@@ -1,29 +1,21 @@
 package runtime.bestiary.domain;
 
-import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
-
 import runtime.combat.Combatant;
+import runtime.dice.DiceRoller;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 
 public class RandomHeroBehavior implements CreatureBehavior {
-    private final Random random;
+    private final DiceRoller dice;
 
-    public RandomHeroBehavior() {
-        this(new Random());
-    }
-
-    public RandomHeroBehavior(Random random) {
-        if (random == null) {
-            throw new InvalidCreatureDefinitionException("Le générateur aléatoire est obligatoire.");
-        }
-        this.random = random;
+    public RandomHeroBehavior(DiceRoller dice) {
+        this.dice = Objects.requireNonNull(dice);
     }
 
     @Override
     public Optional<Combatant> chooseTarget(List<Combatant> candidates) {
-        return ActiveHeroes.among(candidates).pickedAtRandom(random);
+        return ActiveHeroes.among(candidates).pickedWith(dice);
     }
 }

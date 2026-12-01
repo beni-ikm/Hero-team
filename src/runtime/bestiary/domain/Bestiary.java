@@ -2,6 +2,7 @@ package runtime.bestiary.domain;
 
 import runtime.bestiary.domain.exception.CreatureNotFoundException;
 import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
+import runtime.dice.DiceRoller;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -13,8 +14,10 @@ import java.util.UUID;
 
 public final class Bestiary {
     private final Map<String, CreatureDefinition> definitions = new LinkedHashMap<>();
+    private final DiceRoller dice;
 
-    public Bestiary(CreatureDefinitionSource source) {
+    public Bestiary(CreatureDefinitionSource source, DiceRoller dice) {
+        this.dice = Objects.requireNonNull(dice);
         Objects.requireNonNull(source).loadDefinitions().forEach(this::register);
     }
 
@@ -50,6 +53,6 @@ public final class Bestiary {
     }
 
     public Creature createCreature(String name, String creatureId) {
-        return getDefinition(name).spawn(creatureId);
+        return getDefinition(name).spawn(creatureId, dice);
     }
 }

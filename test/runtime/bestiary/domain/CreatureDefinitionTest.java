@@ -23,7 +23,7 @@ class CreatureDefinitionTest {
 
     @Test
     void spawnedCreature_startsWithFullHitPoints() {
-        Creature goblin = CreatureFixtures.goblin().spawn("c-1");
+        Creature goblin = CreatureFixtures.goblin().spawn("c-1", CreatureFixtures.ALWAYS_ONE);
 
         assertThat(goblin.getCurrentHitPoints()).isEqualTo(7);
         assertThat(goblin.getMaxHitPoints()).isEqualTo(7);
@@ -32,7 +32,7 @@ class CreatureDefinitionTest {
 
     @Test
     void creatureAtZeroHitPoints_isKnockedOut() {
-        Creature goblin = CreatureFixtures.goblin().spawn("c-1");
+        Creature goblin = CreatureFixtures.goblin().spawn("c-1", CreatureFixtures.ALWAYS_ONE);
 
         goblin.takeDamage(9);
 

@@ -1,6 +1,7 @@
 package runtime.bestiary.domain;
 
 import runtime.combat.Combatant;
+import runtime.dice.DiceRoller;
 
 import java.util.List;
 
@@ -8,6 +9,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 final class CreatureFixtures {
+
+    static final DiceRoller ALWAYS_ONE = faces -> 1;
 
     private CreatureFixtures() {}
 
