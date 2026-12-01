@@ -5,7 +5,7 @@ import java.util.List;
 public record LobbyResponse(
         String id,
         String state,
-        String host,
+        String hostId,
         List<LobbyPlayerResponse> players,
         int availableSeats
 ){

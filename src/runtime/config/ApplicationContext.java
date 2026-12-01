@@ -14,12 +14,11 @@ public class ApplicationContext {
         ResourceConfig resourceConfig =
                 new ResourceConfig().property(ServerProperties.BV_SEND_ERROR_IN_RESPONSE, true);
 
-        new EquipmentInstaller().install(resourceConfig);
-        new PlayerInstaller().install(resourceConfig);
-        new LobbyInstaller().install(resourceConfig);
+        PlayerInstaller playerInstaller = new PlayerInstaller();
 
-        LobbyInstaller lobbyInstaller = new LobbyInstaller();
-        lobbyInstaller.install(resourceConfig);
+        new EquipmentInstaller().install(resourceConfig);
+        playerInstaller.install(resourceConfig);
+        new LobbyInstaller(playerInstaller.playerRepository()).install(resourceConfig);
 
         return resourceConfig;
     }

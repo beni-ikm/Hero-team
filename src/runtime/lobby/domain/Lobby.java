@@ -32,5 +32,13 @@ public class Lobby {
 
     public LobbyStatus status() {return status;}
 
+    public int playerCount() {return members.size();}
+
+    public int maxPlayers() {return MAX_PLAYERS;}
+
     public int availableSeats() {return MAX_PLAYERS - members.size();}
+
+    public boolean isJoinable() {return status.isOpen() && hasAvailableSeat();}
+
+    private boolean hasAvailableSeat() {return availableSeats() > 0;}
 }

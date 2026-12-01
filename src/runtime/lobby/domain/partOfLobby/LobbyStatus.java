@@ -10,6 +10,10 @@ public record LobbyStatus(boolean value){
         return new LobbyStatus(false);
     }
 
+    public boolean isOpen() {
+        return value;
+    }
+
     public String valueToString() {
         return value ? "OPEN" : "CLOSED";
     }

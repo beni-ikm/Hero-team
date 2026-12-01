@@ -6,6 +6,7 @@ import runtime.lobby.domain.exception.LobbyNotFoundException;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.PlayerId;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -45,5 +46,12 @@ public class InMemoryLobbyRepository implements LobbyRepository {
             throw new LobbyNotFoundException(lobbyId);
         }
         return persistenceMapper.toDomain(model);
+    }
+
+    @Override
+    public List<Lobby> findAll() {
+        return lobbies.values().stream()
+                .map(persistenceMapper::toDomain)
+                .toList();
     }
 }
