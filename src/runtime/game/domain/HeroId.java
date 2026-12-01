@@ -2,9 +2,9 @@ package runtime.game.domain;
 
 import java.util.Objects;
 
-public record LobbyId(String value) {
+public record HeroId(String value) {
 
-    public LobbyId {
+    public HeroId {
         Objects.requireNonNull(value);
     }
 }

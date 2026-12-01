@@ -1,9 +1,15 @@
-package runtime.game.domain.exception;
+package runtime.game.domain;
 
-public class InvalidPartySizeException extends GameException {
+import java.util.Objects;
+import java.util.UUID;
 
-    public InvalidPartySizeException(int minimumSize, int maximumSize) {
-        super("INVALID_PARTY_SIZE",
-                "A party must have between " + minimumSize + " and " + maximumSize + " heroes.");
+public record GameId(String value) {
+
+    public GameId {
+        Objects.requireNonNull(value);
+    }
+
+    public static GameId generate() {
+        return new GameId("g-" + UUID.randomUUID());
     }
 }

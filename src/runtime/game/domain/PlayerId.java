@@ -1,15 +1,10 @@
-package runtime.game.domain.exception;
+package runtime.game.domain;
 
-public abstract class GameException extends RuntimeException {
+import java.util.Objects;
 
-    private final String code;
+public record PlayerId(String value) {
 
-    protected GameException(String code, String message) {
-        super(message);
-        this.code = code;
-    }
-
-    public String code() {
-        return code;
+    public PlayerId {
+        Objects.requireNonNull(value);
     }
 }
