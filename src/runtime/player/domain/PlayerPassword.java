@@ -24,6 +24,9 @@ public record PlayerPassword(String value) {
         if (invalidPassword(rawPassword)){
             throw new InvalidPlayerPasswordException();
         }
+        if (shortPassword(rawPassword)) {
+            throw new PlayerPasswordTooShortException();
+        }
         return new PlayerPassword(passwordHasher.hash(rawPassword));
     }
 

@@ -6,8 +6,8 @@ import runtime.player.domain.PlayerEmail;
 import runtime.player.domain.PlayerPassword;
 
 public record CreatePlayerRequest(
-        @NotNull String pseudonym,
+        @NotNull @Valid String pseudonym,
         @NotNull @Valid PlayerEmail email,
-        @NotNull PlayerPassword password) {
+        @NotNull @Valid PlayerPassword password) {
 }
 

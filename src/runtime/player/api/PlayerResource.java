@@ -18,17 +18,12 @@ import runtime.shared.api.TokenAuthenticator;
 import runtime.player.application.GetPlayerProfileUseCase;
 import runtime.player.application.GetPlayerProfileQuery;
 import runtime.player.application.PlayerProfileOutput;
-import runtime.shared.api.TokenAuthenticator;
-import runtime.shared.api.AuthExtractor;
 import java.net.URI;
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
-import runtime.player.api.dto.CreatePlayerRequest;
 import runtime.player.application.*;
 
 @Path("/players")
@@ -77,7 +72,7 @@ public class PlayerResource {
     @Path("/{playerId}")
     public Response getPlayer(
             @HeaderParam("Pseudonym") @NotNull String userId,
-            @PathParam("id") String accountId) {
+            @PathParam("playerId") String accountId) {
 
         GetPlayerQuery query = new GetPlayerQuery(accountId, userId);
         PlayerOutput account = getPlayerUseCase.execute(query);

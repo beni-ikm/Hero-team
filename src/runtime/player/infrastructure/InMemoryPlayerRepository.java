@@ -4,11 +4,12 @@ import runtime.player.domain.Player;
 import runtime.player.domain.PlayerRepository;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class InMemoryPlayerRepository implements PlayerRepository {
 
-    private final Map<String, PlayerPersistenceModel> accounts = new ConcurrentHashMap<>();
+    private final Map<String, PlayerPersistenceModel> players = new ConcurrentHashMap<>();
 
     public PlayerPersistenceMapper persistenceMapper;
 
@@ -19,6 +20,12 @@ public class InMemoryPlayerRepository implements PlayerRepository {
     @Override
     public void save(Player player) {
         PlayerPersistenceModel model = persistenceMapper.toPersistence(player);
-        accounts.put(model.playerId(), model);
+        players.put(model.playerId(), model);
     }
+
+    @Override
+    public Optional<Player> findById(String playerId) {
+        return Optional.ofNullable(players.get(playerId));
+    }
+
 }

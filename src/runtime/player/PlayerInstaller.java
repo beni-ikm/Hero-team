@@ -6,11 +6,8 @@ import org.glassfish.jersey.server.ResourceConfig;
 import runtime.player.api.*;
 import runtime.player.application.PlayerOutputMapper;
 import runtime.player.application.CreatePlayerUseCase;
-import runtime.player.application.GetPlayerUseCase;
-import runtime.player.domain.PlayerFactory;
 import runtime.player.api.PlayerResource;
 import runtime.player.application.GetPlayerProfileUseCase;
-import runtime.player.api.*;
 import runtime.player.domain.PlayerRepository;
 import runtime.player.infrastructure.PlayerPersistenceMapper;
 import runtime.player.infrastructure.InMemoryPlayerRepository;
@@ -37,41 +34,17 @@ public class PlayerInstaller {
                         playerRepository,
                         outputMapper,
                         new Argon2PasswordHasher());
-                        new PlayerFactory(), playerRepository, outputMapper);
-        GetPlayerUseCase getPlayerUseCase =
-                new GetPlayerUseCase(playerRepository, outputMapper);
 
-        PlayerOutputMapper outputMapper =
-                new PlayerOutputMapper();
-        CreatePlayerUseCase createAccountUseCase =
-                new CreatePlayerUseCase(
-                        playerRepository,
-                        outputMapper,
-                        new Argon2PasswordHasher());
-
-        resourceConfig.register(
-                new PlayerResource(
-                        createAccountUseCase,
-                        new CreatePlayerRequestMapper(),
-                        getPlayerUseCase,
-                        new PlayerResponseMapper())
-        );
         resourceConfig.register(new AbstractBinder() {
             @Override
             protected void configure() {
-                bind(runtime.player.infra.InMemoryPlayerRepository.class).to(PlayerRepository.class).in(Singleton.class);
+                bind(runtime.player.infrastructure.InMemoryPlayerRepository.class).to(PlayerRepository.class).in(Singleton.class);
                 bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
                 bind(DevTokenAuthenticator.class).to(TokenAuthenticator.class).in(Singleton.class);
             }
         });
 
-        resourceConfig.register(new PlayerExceptionMapper());
-        resourceConfig.register(new PlayerNotFoundExceptionMapper());
-        resourceConfig.register(
-                new PlayerResource(
-                        createAccountUseCase,
-                        new CreatePlayerRequestMapper()));
+        resourceConfig.register(new PlayerExceptionMapper<>());
 
-        resourceConfig.register(new PlayerExceptionMapper());
     }
 }
