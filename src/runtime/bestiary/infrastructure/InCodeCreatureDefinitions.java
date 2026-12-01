@@ -1,8 +1,15 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.infrastructure;
+
+import runtime.bestiary.domain.AttackDefinition;
+import runtime.bestiary.domain.BehaviorType;
+import runtime.bestiary.domain.CreatureDefinition;
+import runtime.bestiary.domain.CreatureDefinitionSource;
+import runtime.bestiary.domain.CreatureName;
+import runtime.bestiary.domain.DamageDice;
 
 import java.util.List;
 
-public class DefaultCreatureDefinitions implements CreatureDefinitionSource {
+public class InCodeCreatureDefinitions implements CreatureDefinitionSource {
     @Override
     public List<CreatureDefinition> loadDefinitions() {
         return List.of(goblin(), orc(), troll());

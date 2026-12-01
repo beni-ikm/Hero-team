@@ -1,4 +1,12 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.infrastructure;
+
+import runtime.bestiary.domain.AttackDefinition;
+import runtime.bestiary.domain.BehaviorType;
+import runtime.bestiary.domain.exception.BestiaryException;
+import runtime.bestiary.domain.CreatureDefinition;
+import runtime.bestiary.domain.CreatureDefinitionSource;
+import runtime.bestiary.domain.CreatureName;
+import runtime.bestiary.domain.DamageDice;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,7 +23,7 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
 
     public JsonCreatureDefinitionSource(Path file) {
         if (file == null) {
-            throw new BestiaireChargementException("Le chemin du fichier JSON est obligatoire.");
+            throw new BestiaryLoadingException("Le chemin du fichier JSON est obligatoire.");
         }
         this.file = file;
     }
@@ -29,13 +37,13 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
         try {
             return Files.readString(file);
         } catch (IOException e) {
-            throw new BestiaireChargementException("Impossible de lire le fichier JSON : " + file, e);
+            throw new BestiaryLoadingException("Impossible de lire le fichier JSON : " + file, e);
         }
     }
 
     private List<CreatureDefinition> parseDefinitions(String json) {
         if (json.isBlank()) {
-            throw new BestiaireChargementException("Le contenu JSON est vide.");
+            throw new BestiaryLoadingException("Le contenu JSON est vide.");
         }
 
         List<CreatureDefinition> definitions = new ArrayList<>();
@@ -48,7 +56,7 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
         }
 
         if (definitions.isEmpty()) {
-            throw new BestiaireChargementException("Aucune définition de créature trouvée dans le JSON.");
+            throw new BestiaryLoadingException("Aucune définition de créature trouvée dans le JSON.");
         }
         return definitions;
     }
@@ -74,8 +82,8 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
                 attack,
                 BehaviorType.fromCode(text(creatureJson, "behaviorType"))
             );
-        } catch (BestiaireException invalidCreature) {
-            throw new BestiaireChargementException(
+        } catch (BestiaryException invalidCreature) {
+            throw new BestiaryLoadingException(
                 "Format de créature JSON invalide : " + invalidCreature.getMessage(), invalidCreature);
         }
     }
@@ -85,7 +93,7 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
         if (matcher.find()) {
             return matcher.group(1);
         }
-        throw new BestiaireChargementException("Propriété manquante dans le JSON : " + key);
+        throw new BestiaryLoadingException("Propriété manquante dans le JSON : " + key);
     }
 
     private int integer(String json, String key) {
@@ -93,7 +101,7 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
         if (matcher.find()) {
             return Integer.parseInt(matcher.group(1));
         }
-        throw new BestiaireChargementException("Propriété entière manquante dans le JSON : " + key);
+        throw new BestiaryLoadingException("Propriété entière manquante dans le JSON : " + key);
     }
 
     private String nestedObject(String json, String key) {
@@ -101,6 +109,6 @@ public class JsonCreatureDefinitionSource implements CreatureDefinitionSource {
         if (matcher.find()) {
             return matcher.group(1);
         }
-        throw new BestiaireChargementException("Sous-objet manquant dans le JSON : " + key);
+        throw new BestiaryLoadingException("Sous-objet manquant dans le JSON : " + key);
     }
 }

@@ -1,4 +1,6 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
+
+import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import runtime.combat.Combatant;
 
@@ -19,13 +21,13 @@ public class Creature implements Combatant {
 
     public Creature(String id, CreatureDefinition definition, CreatureBehavior behavior) {
         if (id == null || id.isBlank()) {
-            throw new DefinitionCreatureInvalideException("L'identifiant de la créature ne peut pas être vide.");
+            throw new InvalidCreatureDefinitionException("L'creatureId de la créature ne peut pas être vide.");
         }
         if (definition == null) {
-            throw new DefinitionCreatureInvalideException("La définition de la créature est obligatoire.");
+            throw new InvalidCreatureDefinitionException("La définition de la créature est obligatoire.");
         }
         if (behavior == null) {
-            throw new DefinitionCreatureInvalideException("Le comportement de la créature est obligatoire.");
+            throw new InvalidCreatureDefinitionException("Le comportement de la créature est obligatoire.");
         }
         this.id = id;
         this.definition = definition;

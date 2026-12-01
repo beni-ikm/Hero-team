@@ -1,4 +1,6 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
+
+import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -8,20 +10,20 @@ public record DamageDice(int diceCount, int diceFaces, int flatBonus) {
 
     public DamageDice {
         if (diceCount <= 0) {
-            throw new DefinitionCreatureInvalideException("Le nombre de dés de dégâts doit être supérieur à zéro.");
+            throw new InvalidCreatureDefinitionException("Le nombre de dés de dégâts doit être supérieur à zéro.");
         }
         if (diceFaces <= 0) {
-            throw new DefinitionCreatureInvalideException("Le nombre de faces des dés doit être supérieur à zéro.");
+            throw new InvalidCreatureDefinitionException("Le nombre de faces des dés doit être supérieur à zéro.");
         }
     }
 
     public static DamageDice parse(String notation) {
         if (notation == null || notation.isBlank()) {
-            throw new DefinitionCreatureInvalideException("L'expression de dégâts ne peut pas être vide.");
+            throw new InvalidCreatureDefinitionException("L'expression de dégâts ne peut pas être vide.");
         }
         Matcher matcher = NOTATION.matcher(notation.trim());
         if (!matcher.matches()) {
-            throw new DefinitionCreatureInvalideException("Expression de dégâts invalide : " + notation);
+            throw new InvalidCreatureDefinitionException("Expression de dégâts invalide : " + notation);
         }
         return new DamageDice(
             Integer.parseInt(matcher.group(1)),

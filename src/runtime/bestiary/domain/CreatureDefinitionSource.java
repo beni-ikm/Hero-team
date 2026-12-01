@@ -1,4 +1,4 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
 
 import java.util.List;
 

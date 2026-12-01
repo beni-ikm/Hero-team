@@ -1,11 +1,13 @@
-package runtime.combat.bestiaire;
+package runtime.bestiary.domain;
+
+import runtime.bestiary.domain.exception.InvalidCreatureDefinitionException;
 
 import java.util.Locale;
 
 public record CreatureName(String value) {
     public CreatureName {
         if (value == null || value.isBlank()) {
-            throw new DefinitionCreatureInvalideException("Le nom de la créature ne peut pas être vide.");
+            throw new InvalidCreatureDefinitionException("Le name de la créature ne peut pas être vide.");
         }
         value = value.trim();
     }
