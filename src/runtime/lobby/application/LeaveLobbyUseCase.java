@@ -1,5 +1,6 @@
 package runtime.lobby.application;
 
+import jakarta.inject.Inject;
 import runtime.lobby.domain.LobbyRoom;
 import runtime.lobby.domain.LobbyRoomRepository;
 import runtime.lobby.domain.LobbyState;
@@ -11,6 +12,7 @@ public class LeaveLobbyUseCase {
 
     private final LobbyRoomRepository lobbyRepository;
 
+    @Inject
     public LeaveLobbyUseCase(LobbyRoomRepository lobbyRepository) {
         this.lobbyRepository = Objects.requireNonNull(lobbyRepository);
     }

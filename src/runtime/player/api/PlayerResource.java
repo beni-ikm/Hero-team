@@ -33,8 +33,10 @@ public class PlayerResource {
 
     private final CreatePlayerUseCase createAccountUseCase;
     private final CreatePlayerRequestMapper requestMapper;
+    /*
     private final GetPlayerUseCase getPlayerUseCase;
     private final PlayerResponseMapper responseMapper;
+    */
     private final GetPlayerProfileUseCase getPlayerProfileUseCase;
     private final TokenAuthenticator tokenAuthenticator;
 
@@ -42,14 +44,10 @@ public class PlayerResource {
     public PlayerResource(
             CreatePlayerUseCase createAccountUseCase,
             CreatePlayerRequestMapper requestMapper,
-            GetPlayerUseCase getPlayerUseCase,
-            PlayerResponseMapper responseMapper,
             GetPlayerProfileUseCase getPlayerProfileUseCase,
             TokenAuthenticator tokenAuthenticator) {
         this.createAccountUseCase = createAccountUseCase;
         this.requestMapper = requestMapper;
-        this.getPlayerUseCase = getPlayerUseCase;
-        this.responseMapper = responseMapper;
         this.getPlayerProfileUseCase = getPlayerProfileUseCase;
         this.tokenAuthenticator = tokenAuthenticator;
     }
@@ -68,6 +66,7 @@ public class PlayerResource {
         return Response.created(location).build();
     }
 
+    /*
     @GET
     @Path("/{playerId}")
     public Response getPlayer(
@@ -80,6 +79,8 @@ public class PlayerResource {
         return Response.ok(responseMapper.toResponse(account)).build();
 
     }
+    */
+
     @GET
     @Path("/{playerId}")
     public Response getProfile(
