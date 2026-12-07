@@ -3,7 +3,6 @@ package runtime.equipmentV2.api;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
-import org.aopalliance.reflect.Code;
 import runtime.equipmentV2.domain.exception.EquipmentNotFoundException;
 
 public class EquipmentNotFoundExceptionMapper implements ExceptionMapper<EquipmentNotFoundException> {

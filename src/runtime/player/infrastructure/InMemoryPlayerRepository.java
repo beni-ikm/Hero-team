@@ -25,7 +25,11 @@ public class InMemoryPlayerRepository implements PlayerRepository {
 
     @Override
     public Optional<Player> findById(String playerId) {
-        return Optional.ofNullable(players.get(playerId));
+        if (playerId == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(players.get(playerId))
+                .map(persistenceMapper::toDomain);
     }
 
 }
