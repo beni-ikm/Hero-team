@@ -4,6 +4,7 @@ import org.glassfish.jersey.server.ResourceConfig;
 import runtime.equipmentV2.api.*;
 import runtime.equipmentV2.application.ConsultEquipmentUseCase;
 import runtime.equipmentV2.application.EquipmentOutPutMapper;
+import runtime.equipmentV2.application.GetConsultEquipmentDetailUseCase;
 import runtime.equipmentV2.domain.EquipmentRepository;
 import runtime.equipmentV2.infrastructure.EquipmentSeed;
 import runtime.equipmentV2.infrastructure.InMemoryEquipmentRepository;
@@ -18,13 +19,18 @@ public class EquipmentInstaller {
     }
 
     public void install(ResourceConfig resourceConfig){
-        ConsultEquipmentUseCase consultEquipmentUseCase =
-                new ConsultEquipmentUseCase(
+        EquipmentOutPutMapper outPutMapper = new EquipmentOutPutMapper();
+        ConsultEquipmentUseCase consultEquipmentUseCase = new ConsultEquipmentUseCase(
                         equipmentRepository,
                         new EquipmentOutPutMapper());
+        GetConsultEquipmentDetailUseCase getConsultEquipmentDetailUseCase = new GetConsultEquipmentDetailUseCase(
+                        equipmentRepository,
+                        outPutMapper);
         resourceConfig.register(
                 new EquipmentResource(
                         consultEquipmentUseCase,
-                        new EquipmentResponseMapper()));
+                        new EquipmentResponseMapper(),
+                        getConsultEquipmentDetailUseCase));
+        resourceConfig.register(new EquipmentNotFoundExceptionMapper());
     }
 }

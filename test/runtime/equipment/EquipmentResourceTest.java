@@ -7,6 +7,8 @@ import runtime.equipmentV2.api.EquipmentResponse;
 import runtime.equipmentV2.api.EquipmentResponseMapper;
 import runtime.equipmentV2.application.ConsultEquipmentUseCase;
 import runtime.equipmentV2.application.EquipmentOutPutMapper;
+import runtime.equipmentV2.application.GetConsultEquipmentDetailUseCase;
+import runtime.equipmentV2.domain.EquipmentRepository;
 import runtime.equipmentV2.infrastructure.EquipmentSeed;
 import runtime.equipmentV2.infrastructure.InMemoryEquipmentRepository;
 
@@ -19,11 +21,16 @@ public class EquipmentResourceTest {
     @Test
     @SuppressWarnings("unchecked")
     void catalogueReponse_200http_isAccepted() {
-        ConsultEquipmentUseCase useCase = new ConsultEquipmentUseCase(
-                new InMemoryEquipmentRepository(EquipmentSeed.items()),
-                new EquipmentOutPutMapper()
-        );
-        EquipmentResource resource = new EquipmentResource(useCase, new EquipmentResponseMapper());
+        EquipmentRepository repository = new InMemoryEquipmentRepository(EquipmentSeed.items());
+        EquipmentOutPutMapper outPutMapper = new EquipmentOutPutMapper();
+
+        ConsultEquipmentUseCase useCase = new ConsultEquipmentUseCase(repository, outPutMapper);
+        GetConsultEquipmentDetailUseCase getConsultEquipmentDetailUseCase = new GetConsultEquipmentDetailUseCase(repository, outPutMapper);
+
+        EquipmentResource resource = new EquipmentResource(
+                useCase,
+                new EquipmentResponseMapper(),
+                getConsultEquipmentDetailUseCase);
 
         Response response = resource.getCatalogue();
 
