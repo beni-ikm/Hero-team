@@ -1,4 +1,4 @@
-package runtime.equipment;
+package runtime.equipmentV2;
 
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.Test;

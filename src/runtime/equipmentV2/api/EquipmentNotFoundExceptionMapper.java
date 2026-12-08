@@ -7,10 +7,8 @@ import runtime.equipmentV2.domain.exception.EquipmentNotFoundException;
 
 public class EquipmentNotFoundExceptionMapper implements ExceptionMapper<EquipmentNotFoundException> {
 
-    final static int CODE = 404;
-    final static String MSG = "EQUIPMENT_NOT_FOUND";
-
-    public record ErrorResponse(String error, String description){}
+    private final static int CODE = 404;
+    private final static String MSG = "EQUIPMENT_NOT_FOUND";
 
     @Override
     public Response toResponse(EquipmentNotFoundException exception) {

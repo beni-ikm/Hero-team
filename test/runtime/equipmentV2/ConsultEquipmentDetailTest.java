@@ -1,4 +1,4 @@
-package runtime.equipment;
+package runtime.equipmentV2;
 
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,9 +28,9 @@ public class ConsultEquipmentDetailTest {
         detailUseCase = new GetConsultEquipmentDetailUseCase(repository, outPutMapper);
 
         resource = new EquipmentResource(
-                new ConsultEquipmentUseCase(repository, outPutMapper),
+                catalogueUseCase,
                 new EquipmentResponseMapper(),
-                new GetConsultEquipmentDetailUseCase(repository, outPutMapper));
+                detailUseCase);
 
     }
     @Test
@@ -41,9 +41,6 @@ public class ConsultEquipmentDetailTest {
         for (EquipmentOutput expectedFromCatalogue : catalogue){
             EquipmentOutput actual =
                     detailUseCase.execute(new GetConsultEquipmentDetailQuery(expectedFromCatalogue.id()));
-            System.out.println("CATALOGUE: " + expectedFromCatalogue);
-            System.out.println("DETAIL   : " + actual);
-            System.out.println("==========================");
             assertEquals(expectedFromCatalogue, actual, "Mismatch for id " + expectedFromCatalogue.id());
         }
     }
@@ -57,21 +54,15 @@ public class ConsultEquipmentDetailTest {
         System.out.println("EXCEPTION: " + ex);
         System.out.println("MESSAGE  : " + ex.getMessage());
     }
-
     @Test
-    void getEquipment_200http_isAccepted(){
-        Response response = resource.getEquipment("chain-mail");
-        System.out.println("STATUS: " + response.getStatus());
-        assertEquals(200, response.getStatus());
-    }
-    @Test
-    void getEquipment_sameEquipement_isAccepted(){
+    void getEquipment_existingId_returnsOkWithEquipment() {
         EquipmentResponse expected = new EquipmentResponse.Armor(
                 "chain-mail", "Armure de mailles", "ARMOR", "HEAVY", 16, null);
-        Response response = resource.getEquipment("chain-mail");
-        System.out.println("ENTITY: " + response.getEntity());
-        assertEquals(expected, response.getEntity());
 
+        Response response = resource.getEquipment("chain-mail");
+
+        assertEquals(200, response.getStatus());
+        assertEquals(expected, response.getEntity());
     }
 }
 
