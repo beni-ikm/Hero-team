@@ -1,4 +1,4 @@
-package runtime.equipment;
+package runtime.equipmentV2;
 
 import org.junit.jupiter.api.Test;
 import runtime.equipmentV2.domain.Equipment;
