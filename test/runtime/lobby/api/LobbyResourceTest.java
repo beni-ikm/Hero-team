@@ -15,12 +15,15 @@ import runtime.lobby.api.dto.LobbySummaryResponse;
 import runtime.lobby.domain.Lobby;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
-import runtime.lobby.domain.partOfLobby.PlayerId;
+import runtime.player.domain.Player;
+import runtime.player.domain.PlayerEmail;
+import runtime.player.domain.PlayerId;
+import runtime.player.domain.PlayerPassword;
+import runtime.player.domain.PlayerPseudonym;
 import runtime.lobby.infrastructure.InMemoryLobbyRepository;
 import runtime.lobby.infrastructure.LobbyPersistenceMapper;
 import runtime.lobby.infrastructure.PlayerRepositoryPseudonyms;
 import runtime.player.PlayerInstaller;
-import runtime.player.domain.Player;
 import runtime.shared.api.ApiError;
 
 import java.util.List;
@@ -31,7 +34,7 @@ class LobbyResourceTest extends JerseyTest {
 
     private static final String ARIA_TOKEN = "Bearer token-p-7f3a";
     private static final String BRAM_TOKEN = "Bearer token-p-91bc";
-    private static final PlayerId ARIA = new PlayerId("p-7f3a");
+    private static final runtime.lobby.domain.partOfLobby.PlayerId ARIA = new runtime.lobby.domain.partOfLobby.PlayerId("p-7f3a");
 
     private InMemoryLobbyRepository lobbyRepository;
     private PlayerInstaller playerInstaller;
@@ -50,9 +53,12 @@ class LobbyResourceTest extends JerseyTest {
 
     @BeforeEach
     void seedPlayerAndLobby() {
-        playerInstaller.playerRepository().save(new Player("p-7f3a", "Aria", "aria@mail.com", "$argon2id$hash"));
-        lobbyRepository.save(new Lobby(new LobbyId("l-12"), ARIA, List.of(ARIA), LobbyStatus.open()));
-    }
+        playerInstaller.playerRepository().save(new Player(
+                new PlayerId("p-7f3a"),
+                new PlayerPseudonym("Aria"),
+                new PlayerEmail("aria@mail.com"),
+                new PlayerPassword("$argon2id$hash")));
+        lobbyRepository.save(new Lobby(new LobbyId("l-12"), ARIA, List.of(ARIA), LobbyStatus.open()));    }
 
     @Test
     void listLobbies_returnsJoinableLobbies() {
