@@ -1,12 +1,7 @@
 package runtime.lobby.domain;
 
 
-import runtime.lobby.domain.exception.AlreadyMemberException;
-import runtime.lobby.domain.exception.GameAlreadyStartedException;
-import runtime.lobby.domain.exception.LobbyClosedException;
-import runtime.lobby.domain.exception.LobbyFullException;
-import runtime.lobby.domain.exception.NotHostException;
-import runtime.lobby.domain.exception.PlayersNotReadyException;
+import runtime.lobby.domain.exception.*;
 import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
@@ -20,6 +15,8 @@ import java.util.Map;
 public class Lobby {
 
     private static final int MAX_PLAYERS = 4;
+
+    private static final int MINIMUM_PLAYERS_TO_START = 2;
 
     private final LobbyId id;
     private final PlayerId host;
@@ -94,6 +91,9 @@ public class Lobby {
         if (!isHost(requester)) {
             throw new NotHostException();
         }
+        if (!hasEnoughPlayersToStart()) {
+            throw new NotEnoughPlayersException(MINIMUM_PLAYERS_TO_START);
+        }
         if (!everyMemberHasSelectedAHero()) {
             throw new PlayersNotReadyException();
         }
@@ -101,6 +101,8 @@ public class Lobby {
     }
 
     private boolean isHost(PlayerId playerId) {return host.equals(playerId);}
+
+    private boolean hasEnoughPlayersToStart() {return members.size() >= MINIMUM_PLAYERS_TO_START;}
 
     private boolean everyMemberHasSelectedAHero() {return members.stream().allMatch(selectedHeroes::containsKey);}
 

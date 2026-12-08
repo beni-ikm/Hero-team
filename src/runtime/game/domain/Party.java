@@ -7,7 +7,7 @@ import java.util.Objects;
 
 public record Party(List<PartyMember> members) {
 
-    private static final int MINIMUM_SIZE = 1;
+    private static final int MINIMUM_SIZE = 2;
     private static final int MAXIMUM_SIZE = 4;
 
     public Party {
