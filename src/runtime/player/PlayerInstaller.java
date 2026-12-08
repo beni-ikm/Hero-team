@@ -23,6 +23,7 @@ public class PlayerInstaller {
     public PlayerInstaller() {
         this.playerRepository = new InMemoryPlayerRepository(new PlayerPersistenceMapper());
     }
+    public PlayerRepository playerRepository() { return playerRepository; }
 
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(PlayerResource.class);
@@ -39,7 +40,9 @@ public class PlayerInstaller {
             @Override
             protected void configure() {
                 bind(runtime.player.infrastructure.InMemoryPlayerRepository.class).to(PlayerRepository.class).in(Singleton.class);
+                bind(playerRepository).to(PlayerRepository.class);
                 bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
+                bind(createAccountUseCase).to(CreatePlayerUseCase.class);
                 bind(DevTokenAuthenticator.class).to(TokenAuthenticator.class).in(Singleton.class);
             }
         });

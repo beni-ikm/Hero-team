@@ -22,6 +22,6 @@ public class GetPlayerProfileUseCase {
         Player player = playerRepository.findById(query.targetPlayerId())
                 .orElseThrow(() -> new ApiException(404, "PLAYER_NOT_FOUND", "Player not found."));
 
-        return new PlayerProfileOutput(player.id(), player.pseudonym(), player.email());
+        return new PlayerProfileOutput(player.playerId().value(), player.playerPseudonym().value(), player.playerEmail().value());
     }
 }

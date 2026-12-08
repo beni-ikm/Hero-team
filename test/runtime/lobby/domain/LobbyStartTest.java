@@ -1,10 +1,7 @@
 package runtime.lobby.domain;
 
 import org.junit.jupiter.api.Test;
-import runtime.lobby.domain.exception.GameAlreadyStartedException;
-import runtime.lobby.domain.exception.LobbyClosedException;
-import runtime.lobby.domain.exception.NotHostException;
-import runtime.lobby.domain.exception.PlayersNotReadyException;
+import runtime.lobby.domain.exception.*;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,6 +12,8 @@ import static runtime.lobby.domain.fixtures.LobbyBuilder.HOST_HERO;
 import static runtime.lobby.domain.fixtures.LobbyBuilder.aLobby;
 
 class LobbyStartTest {
+
+
 
     @Test
     void start_byTheHostWhenEveryoneIsReady_startsTheLobby() {

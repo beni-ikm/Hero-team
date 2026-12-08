@@ -2,7 +2,6 @@ package runtime.lobby.infrastructure;
 
 import runtime.lobby.application.port.PlayerPseudonyms;
 import runtime.lobby.domain.partOfLobby.PlayerId;
-import runtime.player.domain.Player;
 import runtime.player.domain.PlayerRepository;
 
 import java.util.Objects;
@@ -18,6 +17,7 @@ public class PlayerRepositoryPseudonyms implements PlayerPseudonyms {
 
     @Override
     public Optional<String> pseudonymOf(PlayerId playerId) {
-        return playerRepository.findById(playerId.value()).map(Player::pseudonym);
+        return playerRepository.findById(playerId.value())
+                .map(player -> player.playerPseudonym().value());
     }
 }
