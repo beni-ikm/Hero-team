@@ -1,21 +1,21 @@
-package runtime.hero.domain.attribute;
+package runtime.hero.domain.abilities;
 
-import runtime.hero.domain.exception.InvalidAttributeValueException;
+import runtime.hero.domain.exception.InvalidAbilityValueException;
 
-public class Attribute {
+public class Ability {
 
-    private AttributeTypes type;
+    private AbilityTypes type;
     private int rolledScore;
     private int score;
     private int modifier;
     private int temporaryModifier;
 
-    public Attribute(AttributeTypes type, int rolledScore, int racialModifier) {
+    public Ability(AbilityTypes type, int rolledScore, int speciesModifier) {
 
         this.type = type;
 
-        if (!isValidAttributeValue(rolledScore)) {
-            throw new InvalidAttributeValueException(type.toString());
+        if (!isValidAbilityValue(rolledScore)) {
+            throw new InvalidAbilityValueException(type.toString());
         }
 
         this.score = score;
@@ -23,12 +23,12 @@ public class Attribute {
 
     }
 
-    public boolean isValidAttributeValue (int attributeValue) {
-        return (attributeValue >= 3 && attributeValue <= 18);
+    public boolean isValidAbilityValue(int abilityValue) {
+        return (abilityValue >= 3 && abilityValue <= 18);
     }
 
-    public int applyRacialBonus (int racialModifier) {
-        return Math.min((rolledScore + racialModifier), 20);
+    public int applySpeciesBonus(int speciesModifier) {
+        return Math.min((rolledScore + speciesModifier), 20);
     }
 
     public int calculatedModifier () {

@@ -1,6 +1,6 @@
-package runtime.hero.domain.attribute;
+package runtime.hero.domain.abilities;
 
-public enum AttributeTypes {
+public enum AbilityTypes {
     STRENGTH,
     DEXTERITY,
     CONSTITUTION,

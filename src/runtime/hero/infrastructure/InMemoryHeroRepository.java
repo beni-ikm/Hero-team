@@ -1,4 +1,4 @@
-package runtime.hero.infra;
+package runtime.hero.infrastructure;
 
 import runtime.hero.application.port.HeroRepository;
 import runtime.hero.domain.Hero;
