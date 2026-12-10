@@ -1,5 +1,6 @@
 package runtime.player.application;
 
+import jakarta.inject.Inject;
 import runtime.player.domain.Player;
 import runtime.player.domain.PlayerRepository;
 import runtime.shared.api.ApiException;
@@ -10,6 +11,7 @@ public class GetPlayerProfileUseCase {
 
     private final PlayerRepository playerRepository;
 
+    @Inject
     public GetPlayerProfileUseCase(PlayerRepository playerRepository) {
         this.playerRepository = Objects.requireNonNull(playerRepository);
     }

@@ -7,33 +7,28 @@ import runtime.player.api.*;
 import runtime.player.application.PlayerOutputMapper;
 import runtime.player.application.CreatePlayerUseCase;
 import runtime.player.application.GetPlayerProfileUseCase;
+import runtime.player.domain.PasswordHasher;
 import runtime.player.domain.PlayerRepository;
-import runtime.player.infrastructure.PlayerPersistenceMapper;
-import runtime.player.infrastructure.InMemoryPlayerRepository;
-import runtime.player.infrastructure.security.Argon2PasswordHasher;
 import runtime.shared.api.ApiExceptionMapper;
-import runtime.shared.api.DevTokenAuthenticator;
-import runtime.shared.api.TokenAuthenticator;
 
 public class PlayerInstaller {
 
     private final PlayerRepository playerRepository;
+    private final PasswordHasher passwordHasher;
 
-    public PlayerInstaller() {
-        this.playerRepository = new InMemoryPlayerRepository(new PlayerPersistenceMapper());
+    public PlayerInstaller(PlayerRepository playerRepository, PasswordHasher passwordHasher) {
+        this.playerRepository = playerRepository;
+        this.passwordHasher = passwordHasher;
     }
     public PlayerRepository playerRepository() { return playerRepository; }
 
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(PlayerResource.class);
         resourceConfig.register(ApiExceptionMapper.class);
-        PlayerOutputMapper outputMapper =
-                new PlayerOutputMapper();
+        PlayerOutputMapper outputMapper = new PlayerOutputMapper();
         CreatePlayerUseCase createAccountUseCase =
-                new CreatePlayerUseCase(
-                        playerRepository,
-                        outputMapper,
-                        new Argon2PasswordHasher());
+                new CreatePlayerUseCase(playerRepository, outputMapper, passwordHasher);
+        CreatePlayerRequestMapper requestMapper = new CreatePlayerRequestMapper();
 
         resourceConfig.register(new AbstractBinder() {
             @Override
