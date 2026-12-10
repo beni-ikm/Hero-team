@@ -2,6 +2,9 @@ package runtime.equipmentV2.application;
 
 public sealed interface EquipmentOutput {
 
+
+        String id();
+
         record Weapon(
                 String id,
                 String name,

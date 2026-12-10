@@ -44,7 +44,7 @@ public class Equipment {
             case WEAPON -> damageDie != null && ability != null
                     && category == null && baseArmorClass == null && healing == null;
             case ARMOR -> category != null && baseArmorClass != null
-                    && damageDie == null && ability == null && healing == null;
+                    && damageDie == null && healing == null;
             case POTION ->  healing != null
                     && damageDie == null && ability == null && category == null && baseArmorClass == null;
         };

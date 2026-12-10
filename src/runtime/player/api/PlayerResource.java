@@ -33,8 +33,8 @@ public class PlayerResource {
 
     private final CreatePlayerUseCase createAccountUseCase;
     private final CreatePlayerRequestMapper requestMapper;
-    /*private final GetPlayerUseCase getPlayerUseCase;
-    private final PlayerResponseMapper responseMapper;*/
+    //private final GetPlayerUseCase getPlayerUseCase;
+    //private final PlayerResponseMapper responseMapper;
     private final GetPlayerProfileUseCase getPlayerProfileUseCase;
     private final TokenAuthenticator tokenAuthenticator;
 
@@ -42,14 +42,14 @@ public class PlayerResource {
     public PlayerResource(
             CreatePlayerUseCase createAccountUseCase,
             CreatePlayerRequestMapper requestMapper,
-            /*GetPlayerUseCase getPlayerUseCase,
-            PlayerResponseMapper responseMapper,*/
+            //GetPlayerUseCase getPlayerUseCase,
+            //PlayerResponseMapper responseMapper,
             GetPlayerProfileUseCase getPlayerProfileUseCase,
             TokenAuthenticator tokenAuthenticator) {
         this.createAccountUseCase = createAccountUseCase;
         this.requestMapper = requestMapper;
-        /*this.getPlayerUseCase = getPlayerUseCase;
-        this.responseMapper = responseMapper;*/
+        //this.getPlayerUseCase = getPlayerUseCase;
+        //this.responseMapper = responseMapper;
         this.getPlayerProfileUseCase = getPlayerProfileUseCase;
         this.tokenAuthenticator = tokenAuthenticator;
     }

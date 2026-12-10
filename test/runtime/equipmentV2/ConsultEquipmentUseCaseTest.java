@@ -1,4 +1,4 @@
-package runtime.equipment;
+package runtime.equipmentV2;
 
 import org.junit.Test;
 import static org.junit.jupiter.api.Assertions.*;
