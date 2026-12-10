@@ -3,6 +3,7 @@ package runtime.config;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import runtime.equipmentV2.EquipmentInstaller;
+import runtime.game.GameInstaller;
 import runtime.lobby.LobbyInstaller;
 import runtime.player.domain.PasswordHasher;
 import runtime.player.domain.PlayerRepository;
@@ -30,9 +31,13 @@ public class ApplicationContext {
         PasswordHasher passwordHasher = new Argon2PasswordHasher();
 
         new EquipmentInstaller().install(resourceConfig);
-        new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
-        new PlayerInstaller(playerRepository, passwordHasher).install(resourceConfig);
-        new LobbyInstaller().install(resourceConfig);
+
+        PlayerInstaller playerInstaller = new PlayerInstaller();
+        playerInstaller.install(resourceConfig);
+
+        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerInstaller.playerRepository());
+        lobbyInstaller.install(resourceConfig);
+        new GameInstaller(lobbyInstaller.lobbyRepository()).install(resourceConfig);
 
         return resourceConfig;
     }

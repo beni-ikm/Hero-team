@@ -6,7 +6,6 @@ import org.glassfish.jersey.server.ResourceConfig;
 import runtime.player.api.*;
 import runtime.player.application.PlayerOutputMapper;
 import runtime.player.application.CreatePlayerUseCase;
-import runtime.player.api.PlayerResource;
 import runtime.player.application.GetPlayerProfileUseCase;
 import runtime.player.domain.PasswordHasher;
 import runtime.player.domain.PlayerRepository;
@@ -21,6 +20,7 @@ public class PlayerInstaller {
         this.playerRepository = playerRepository;
         this.passwordHasher = passwordHasher;
     }
+    public PlayerRepository playerRepository() { return playerRepository; }
 
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(PlayerResource.class);
@@ -34,15 +34,13 @@ public class PlayerInstaller {
             @Override
             protected void configure() {
                 bind(playerRepository).to(PlayerRepository.class);
-                bind(passwordHasher).to(PasswordHasher.class);
-                bind(createAccountUseCase).to(CreatePlayerUseCase.class);
-                bind(outputMapper).to(PlayerOutputMapper.class);
-                bind(requestMapper).to(CreatePlayerRequestMapper.class);
                 bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
+                bind(createAccountUseCase).to(CreatePlayerUseCase.class);
+                bind(DevTokenAuthenticator.class).to(TokenAuthenticator.class).in(Singleton.class);
             }
         });
 
-        resourceConfig.register(new PlayerExceptionMapper<>());
+        resourceConfig.register(new InvalidPlayerExceptionMapper());
 
     }
 }
