@@ -6,7 +6,6 @@ import org.glassfish.jersey.server.ResourceConfig;
 import runtime.player.api.*;
 import runtime.player.application.PlayerOutputMapper;
 import runtime.player.application.CreatePlayerUseCase;
-import runtime.player.api.PlayerResource;
 import runtime.player.application.GetPlayerProfileUseCase;
 import runtime.player.domain.PlayerRepository;
 import runtime.player.infrastructure.PlayerPersistenceMapper;
@@ -23,6 +22,7 @@ public class PlayerInstaller {
     public PlayerInstaller() {
         this.playerRepository = new InMemoryPlayerRepository(new PlayerPersistenceMapper());
     }
+    public PlayerRepository playerRepository() { return playerRepository; }
 
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(PlayerResource.class);
@@ -38,13 +38,14 @@ public class PlayerInstaller {
         resourceConfig.register(new AbstractBinder() {
             @Override
             protected void configure() {
-                bind(runtime.player.infrastructure.InMemoryPlayerRepository.class).to(PlayerRepository.class).in(Singleton.class);
+                bind(playerRepository).to(PlayerRepository.class);
                 bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
+                bind(createAccountUseCase).to(CreatePlayerUseCase.class);
                 bind(DevTokenAuthenticator.class).to(TokenAuthenticator.class).in(Singleton.class);
             }
         });
 
-        resourceConfig.register(new PlayerExceptionMapper<>());
+        resourceConfig.register(new InvalidPlayerExceptionMapper());
 
     }
 }

@@ -1,9 +1,14 @@
 package runtime.lobby.infrastructure;
 
 import runtime.lobby.domain.Lobby;
+import runtime.lobby.domain.LobbyState;
+import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
 import runtime.lobby.domain.partOfLobby.PlayerId;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class LobbyPersistenceMapper {
 
@@ -15,7 +20,8 @@ public class LobbyPersistenceMapper {
                 lobby.members().stream()
                         .map(PlayerId::value)
                         .toList(),
-                lobby.status().valueToString().equals("OPEN")
+                selectedHeroesToPersistence(lobby.selectedHeroes()),
+                lobby.status().valueToString()
         );
     }
 
@@ -27,8 +33,21 @@ public class LobbyPersistenceMapper {
                 model.members().stream()
                         .map(PlayerId::new)
                         .toList(),
-                model.open() ? LobbyStatus.open() : LobbyStatus.close()
+                selectedHeroesToDomain(model.selectedHeroes()),
+                new LobbyStatus(LobbyState.valueOf(model.state()))
         );
+    }
+
+    private Map<String, String> selectedHeroesToPersistence(Map<PlayerId, HeroId> selectedHeroes) {
+        Map<String, String> model = new LinkedHashMap<>();
+        selectedHeroes.forEach((player, hero) -> model.put(player.value(), hero.value()));
+        return model;
+    }
+
+    private Map<PlayerId, HeroId> selectedHeroesToDomain(Map<String, String> model) {
+        Map<PlayerId, HeroId> selectedHeroes = new LinkedHashMap<>();
+        model.forEach((player, hero) -> selectedHeroes.put(new PlayerId(player), new HeroId(hero)));
+        return selectedHeroes;
     }
 
 }
