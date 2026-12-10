@@ -1,0 +1,20 @@
+package runtime.equipmentV2.api;
+
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import runtime.equipmentV2.domain.exception.EquipmentNotFoundException;
+
+public class EquipmentNotFoundExceptionMapper implements ExceptionMapper<EquipmentNotFoundException> {
+
+    private final static int CODE = 404;
+    private final static String MSG = "EQUIPMENT_NOT_FOUND";
+
+    @Override
+    public Response toResponse(EquipmentNotFoundException exception) {
+        return Response.status(CODE)
+                .type(MediaType.APPLICATION_JSON)
+                .entity(new ErrorResponse(MSG, exception.getMessage()))
+                .build();
+    }
+}

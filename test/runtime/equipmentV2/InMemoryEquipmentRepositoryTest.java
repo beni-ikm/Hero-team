@@ -1,4 +1,4 @@
-package runtime.equipment;
+package runtime.equipmentV2;
 
 import org.junit.jupiter.api.Test;
 import runtime.equipmentV2.domain.Equipment;
@@ -37,10 +37,12 @@ public class InMemoryEquipmentRepositoryTest {
     }
 
     @Test
+    @SuppressWarnings("DataFlowIssue")
     void repositoryIsImmutable_RejectedIfChangement_isThrown() {
         InMemoryEquipmentRepository repository = new InMemoryEquipmentRepository(EquipmentSeed.items());
         EquipmentFactory factory = new EquipmentFactory();
-        Equipment newWeapon = factory.createWeapon("spear", "Lance", 1, 6, Ability.STRENGTH);
+        Equipment newWeapon = factory
+                .createWeapon("spear", "Lance", 1, 6, Ability.STRENGTH);
 
         List<Equipment> catalog = repository.findAll();
 
