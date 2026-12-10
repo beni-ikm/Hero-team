@@ -1,7 +1,7 @@
 package runtime.hero.infrastructure;
 
-import runtime.hero.application.port.HeroRepository;
 import runtime.hero.domain.Hero;
+import runtime.hero.domain.HeroRepository;
 
 import java.util.HashMap;
 import java.util.UUID;
@@ -12,7 +12,7 @@ public class InMemoryHeroRepository implements HeroRepository {
 
     @Override
     public void save(Hero hero) {
-        collection.put(hero.uuid(), hero);
+        collection.put(hero. , hero);
     }
 
     @Override

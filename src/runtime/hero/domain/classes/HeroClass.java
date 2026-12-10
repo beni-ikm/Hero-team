@@ -3,9 +3,7 @@ package runtime.hero.domain.classes;
 public enum HeroClass {
 
     WARRIOR(12),
-    RANGER(10),
-    MAGE(6),
-    PRIEST(10);
+    RANGER(10);
 
     private int baseHp;
 

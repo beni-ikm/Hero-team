@@ -1,4 +1,4 @@
-package runtime.hero.health;
+package runtime.hero.domain.health;
 
 public class Health {
 

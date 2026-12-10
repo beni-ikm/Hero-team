@@ -1,4 +1,4 @@
 package runtime.hero.application;
 
-public class HeroAttackCommand {
+public class CreateHeroCommand {
 }
