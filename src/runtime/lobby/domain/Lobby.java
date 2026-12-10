@@ -21,6 +21,8 @@ public class Lobby {
 
     private static final int MAX_PLAYERS = 4;
 
+    private static final int MINIMUM_PLAYERS_TO_START = 2;
+
     private final LobbyId id;
     private final PlayerId host;
     private final List<PlayerId> members;
@@ -94,6 +96,9 @@ public class Lobby {
         if (!isHost(requester)) {
             throw new NotHostException();
         }
+        if (!hasEnoughPlayersToStart()) {
+            throw new NotEnoughPlayersException(MINIMUM_PLAYERS_TO_START);
+        }
         if (!everyMemberHasSelectedAHero()) {
             throw new PlayersNotReadyException();
         }
@@ -101,6 +106,8 @@ public class Lobby {
     }
 
     private boolean isHost(PlayerId playerId) {return host.equals(playerId);}
+
+    private boolean hasEnoughPlayersToStart() {return members.size() >= MINIMUM_PLAYERS_TO_START;}
 
     private boolean everyMemberHasSelectedAHero() {return members.stream().allMatch(selectedHeroes::containsKey);}
 

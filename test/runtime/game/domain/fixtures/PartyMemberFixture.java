@@ -9,7 +9,7 @@ import java.util.stream.IntStream;
 
 public final class PartyMemberFixture {
 
-    public static final int MINIMUM_PARTY_SIZE = 1;
+    public static final int MINIMUM_PARTY_SIZE = 2;
     public static final int MAXIMUM_PARTY_SIZE = 4;
 
     private PartyMemberFixture() {}
