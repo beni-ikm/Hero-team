@@ -6,6 +6,7 @@ public class Health {
     private int currentHealth;
 
     public Health (int maxHealth) {
+        maxHealth = Math.max(1, maxHealth);
         this.maxHealth = maxHealth;
         this.currentHealth = maxHealth;
     }

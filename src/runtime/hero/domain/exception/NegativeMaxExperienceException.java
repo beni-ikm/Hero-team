@@ -1,7 +1,8 @@
 package runtime.hero.domain.exception;
 
-public class NegativeMaxExperienceException extends RuntimeException {
+public class NegativeMaxExperienceException extends HeroException {
+
     public NegativeMaxExperienceException() {
-        super("Max experience cannot be negative");
+        super("INVALID_REQUEST", "The max experience cannot be negative.");
     }
 }

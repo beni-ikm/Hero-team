@@ -1,68 +1,52 @@
 package runtime.hero.domain.name;
 
-import runtime.hero.domain.exception.EmptyHeroNameException;
-import runtime.hero.domain.exception.HeroNameTooLongException;
-import runtime.hero.domain.exception.HeroNameTooShortException;
 import runtime.hero.domain.exception.InvalidHeroNameException;
 
-import java.util.Objects;
+import java.text.Normalizer;
 import java.util.regex.Pattern;
 
 public class Name {
 
-    private String name;
-
     private static final int MIN_LENGTH = 2;
     private static final int MAX_LENGTH = 30;
-    private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^[a-zA-Z\\s]+$");
 
-    public Name(String name){
+    private static final Pattern VALID_NAME_PATTERN = Pattern.compile("^\\p{L}[\\p{L} ]*\\p{L}$");
 
-        if (name.isEmpty()) {
-            throw new EmptyHeroNameException();
-        }
+    private final String name;
+
+    public Name(String name) {
+
         if (name == null) {
             throw new InvalidHeroNameException(name);
         }
 
-        String normalizedName = name.trim();
+        String normalized = Normalizer.normalize(name, Normalizer.Form.NFC);
 
-        if (!hasValidFormat(normalizedName)) {
-            throw new InvalidHeroNameException(normalizedName);
+        if (normalized.length() < MIN_LENGTH
+                || normalized.length() > MAX_LENGTH
+                || !VALID_NAME_PATTERN.matcher(normalized).matches()) {
+            throw new InvalidHeroNameException(name);
         }
-        if (normalizedName.length() < MIN_LENGTH) {
-            throw new HeroNameTooShortException(normalizedName);
-        }
-        if (normalizedName.length() > MAX_LENGTH) {
-            throw new HeroNameTooLongException(normalizedName);
-        }
-        this.name = normalizedName;
+        this.name = name;
     }
 
-    public boolean hasValidFormat(String input) {
-        return VALID_NAME_PATTERN.matcher(input).matches();
-    }
-
-    public String getName () {
+    public String getName() {
         return name;
     }
 
     @Override
-    public boolean equals (Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        Name other = (Name) o;
-        return name.equals(other.name);
+    public boolean equals(Object o) {
+        return o instanceof Name other && name.equalsIgnoreCase(other.name);
     }
 
     @Override
-    public int hashCode () {
-        return Objects.hash(name);
+    public int hashCode() {
+        return name.toLowerCase(java.util.Locale.ROOT).hashCode();
     }
 
     @Override
-    public String toString () {
-        return name;
+    public String toString() {
+        return  name;
     }
 
 }

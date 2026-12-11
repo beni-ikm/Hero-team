@@ -11,7 +11,6 @@ public class AbilityBuilder {
     private int heroWisdom;
     private int heroCharisma;
     private SpeciesTypes race;
-    private Abilities abilities;
 
     public AbilityBuilder(int heroStrength, int heroDexterity, int heroConstitution,
                           int heroIntelligence, int heroWisdom, int heroCharisma,
@@ -23,7 +22,6 @@ public class AbilityBuilder {
         this.heroWisdom = heroWisdom;
         this.heroCharisma = heroCharisma;
         this.race = race;
-        this.abilities = setUpAbilities();
     }
 
     public int getAbilitySpeciesModifier(AbilityTypes attributeType) {

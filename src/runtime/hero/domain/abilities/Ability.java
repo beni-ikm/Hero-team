@@ -18,7 +18,8 @@ public class Ability {
             throw new InvalidAbilityValueException(type.toString());
         }
 
-        this.score = score;
+        this.rolledScore = rolledScore;
+        this.score = applySpeciesBonus(speciesModifier);
         this.modifier = calculatedModifier();
 
     }

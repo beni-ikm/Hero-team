@@ -1,15 +1,24 @@
 package runtime.hero.application;
 
+import java.util.List;
+
 public record HeroOutput (String id,
                           String playerId,
                           String name,
-                          int levelValue,
-                          int experienceValue,
-                          int strengthValue,
-                          int dexterityValue,
-                          int constitutionValue,
-                          int intelligenceValue,
-                          int wisdomValue,
-                          int charismaValue,
                           String speciesValue,
-                          String heroClassValue) {}
+                          String heroClassValue,
+                          int level,
+                          int experience,
+                          int currentHitPoints,
+                          int maxHitPoints,
+                          AbilityOutput strength,
+                          AbilityOutput dexterity,
+                          AbilityOutput constitution,
+                          AbilityOutput intelligence,
+                          AbilityOutput wisdom,
+                          AbilityOutput charisma,
+                          List<String> equipped,
+                          List<String> inventory
+                          ) {
+    public record AbilityOutput(int score, int modifier) {}
+}

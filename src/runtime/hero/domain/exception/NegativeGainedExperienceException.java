@@ -1,7 +1,7 @@
 package runtime.hero.domain.exception;
 
-public class NegativeGainedExperienceException extends RuntimeException {
+public class NegativeGainedExperienceException extends HeroException {
     public NegativeGainedExperienceException() {
-        super("Gained experience cannot be negative");
+        super("INVALID_REQUEST", "The acquired experience cannot be negative.");
     }
 }

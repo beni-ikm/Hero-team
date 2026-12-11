@@ -1,7 +1,8 @@
 package runtime.hero.domain.exception;
 
-public class NegativeCurrentExperienceException extends RuntimeException {
+public class NegativeCurrentExperienceException extends HeroException {
+
     public NegativeCurrentExperienceException() {
-        super("Current experience cannot be negative");
+        super("INVALID_REQUEST", "The experience cannot be negative.");
     }
 }

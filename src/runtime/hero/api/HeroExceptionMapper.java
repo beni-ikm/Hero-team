@@ -1,0 +1,25 @@
+package runtime.hero.api;
+
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.ExceptionMapper;
+import runtime.hero.domain.exception.HeroException;
+
+public class HeroExceptionMapper implements ExceptionMapper<HeroException> {
+
+    @Override
+    public Response toResponse(HeroException e) {
+        int status = switch (e.code()) {
+            case "HERO_NAME_TAKEN" -> 409;
+            case "INVALID_HERO_NAME", "INVALID_ABILITY_SCORE" -> 422;
+            default -> 400;
+        };
+        return Response.status(status)
+                .type(MediaType.APPLICATION_JSON)
+                .entity(new ErrorResponse(e.code(), e.getMessage()))
+                .build();
+    }
+
+    public record ErrorResponse(String error, String message) {}
+
+}

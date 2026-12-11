@@ -1,7 +1,7 @@
 package runtime.hero.domain.exception;
 
-public class InvalidLevelException extends RuntimeException {
+public class InvalidLevelException extends HeroException {
     public InvalidLevelException() {
-        super("Level must be between 1 and 5.");
+        super("INVALID_REQUEST", "Invalid level.");
     }
 }

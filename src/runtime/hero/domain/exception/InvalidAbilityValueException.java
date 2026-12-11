@@ -1,8 +1,8 @@
 package runtime.hero.domain.exception;
 
-public class InvalidAbilityValueException extends RuntimeException {
-    public InvalidAbilityValueException(String value) {
+public class InvalidAbilityValueException extends HeroException {
 
-        super("The value given to the "+ value +" attribute should be between 3 and 18.");
+    public InvalidAbilityValueException(String ability) {
+        super("IVALID_ABILITY_SCORE", "The ability " + ability + " has to be between 3 and 20.");
     }
 }

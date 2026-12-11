@@ -1,29 +1,39 @@
 package runtime.hero.infrastructure;
 
 import runtime.hero.domain.Hero;
+import runtime.hero.domain.HeroId;
 import runtime.hero.domain.HeroRepository;
 
-import java.util.HashMap;
-import java.util.UUID;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class InMemoryHeroRepository implements HeroRepository {
 
-    HashMap<UUID, Hero> collection;
+    private final Map<HeroId, Hero> heroes = new ConcurrentHashMap<>();
+    private final AtomicInteger sequence = new AtomicInteger();
 
     @Override
-    public void save(Hero hero) {
-        collection.put(hero. , hero);
+    public Hero save(Hero hero) {
+        heroes.put(hero.getId(), hero);
+        return hero;
     }
 
     @Override
-    public Hero fetch(UUID uuid) {
-        // TODO : if not found throw new exception
-        return collection.get(uuid);
+    public Optional<Hero> fetchById(HeroId id) {
+        return Optional.ofNullable(heroes.get(id));
     }
 
     @Override
-    public boolean isNameTaken(String name){
-        return false;
+    public boolean existsByNameIgnoreCase(String name) {
+        return heroes.values().stream()
+                .anyMatch(hero -> hero.getName().getName().equalsIgnoreCase(name));
+    }
+
+    @Override
+    public String nextId() {
+        return "h-" + sequence.incrementAndGet();
     }
 
 }

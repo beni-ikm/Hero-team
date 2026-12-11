@@ -51,7 +51,7 @@ public class Level {
     }
 
     public boolean invalidLevel (int value) {
-        if (level < MIN_LEVEL || level > MAX_LEVEL) {
+        if (value < MIN_LEVEL || value > MAX_LEVEL) {
             return true;
         }
         return false;

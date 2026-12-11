@@ -1,8 +1,11 @@
 package runtime.hero.domain.exception;
 
-public class InvalidHeroNameException extends RuntimeException {
-    public InvalidHeroNameException(String message) {
+public class InvalidHeroNameException extends HeroException {
 
-        super("The provided hero name : "+message+" does not respect the format.");
+    public InvalidHeroNameException(String name) {
+
+        super("INVALID_HERO_NAME", "Invalid name : " + name + "" +
+                ". It has to be between 2 and 30 characters, " +
+                "letters and spaces only, withouth space at the beginning nor at the end.");
     }
 }
