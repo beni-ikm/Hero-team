@@ -24,23 +24,39 @@ public class HeroResource {
     //H2
     private final ListHeroesUseCase listHeroesUseCase;
     //H2
+    //H3
+    private final GetHeroUseCase getHeroUseCase;
+    //H3
     private final TokenAuthenticator tokenAuthenticator;
 
     @Inject
     public HeroResource(CreateHeroUseCase createHeroUseCase,
                         ListHeroesUseCase listHeroesUseCase,
+                        GetHeroUseCase getHeroUseCase,
                         TokenAuthenticator tokenAuthenticator) {
         this.createHeroUseCase = createHeroUseCase;
         //H2
         this.listHeroesUseCase = listHeroesUseCase;
         //H2
+        //H3
+        this.getHeroUseCase = getHeroUseCase;
+        //H3
         this.tokenAuthenticator = tokenAuthenticator;
     }
 
+    //H2
     @GET
     public List<HeroSummaryOutput> listHeroes(@Context HttpHeaders headers) {
         String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
         return listHeroesUseCase.execute(new ListHeroesCommand(playerId));
+    }
+
+    //H3
+    @GET
+    @Path("/{heroId}")
+    public HeroOutput getHero(@Context HttpHeaders headers, @PathParam("heroId") String heroId) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        return getHeroUseCase.execute(new GetHeroCommand( playerId, heroId));
     }
 
     @POST
