@@ -1,0 +1,33 @@
+package runtime.hero;
+
+import jakarta.inject.Singleton;
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
+import org.glassfish.jersey.server.ResourceConfig;
+import runtime.hero.api.HeroExceptionMapper;
+import runtime.hero.api.HeroResource;
+import runtime.hero.application.CreateHeroUseCase;
+import runtime.hero.application.HeroOutputMapper;
+import runtime.hero.domain.HeroFactory;
+import runtime.hero.domain.HeroRepository;
+import runtime.hero.infrastructure.InMemoryHeroRepository;
+import runtime.shared.api.ApiExceptionMapper;
+
+public class HeroInstaller {
+
+    public void install(ResourceConfig resourceConfig) {
+        resourceConfig.register(HeroResource.class);
+        resourceConfig.register(HeroExceptionMapper.class);
+        resourceConfig.register(ApiExceptionMapper.class);
+
+        resourceConfig.register(new AbstractBinder() {
+            @Override
+            protected void configure() {
+                bind(InMemoryHeroRepository.class).to(HeroRepository.class).in(Singleton.class);
+                bind(HeroFactory.class).to(HeroFactory.class).in(Singleton.class);
+                bind(HeroOutputMapper.class).to(HeroOutputMapper.class).in(Singleton.class);
+                bind(CreateHeroUseCase.class).to(CreateHeroUseCase.class).in(Singleton.class);
+            }
+        });
+    }
+
+}
