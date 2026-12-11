@@ -28,6 +28,18 @@ public class HeroOutputMapper {
                 hero.getEquipped().stream().map(Item::name).toList(),
                 hero.getInventory().stream().map(Item::name).toList());
     }
+
+    //H2
+    public HeroSummaryOutput toSummary(Hero hero) {
+        return new HeroSummaryOutput(
+                hero.getId().value(),
+                hero.getName().getName(),
+                hero.getSpecies().name(),
+                hero.getHeroClass().name(),
+                hero.getLevel().getLevel());
+    }
+    //H2
+
     private static HeroOutput.AbilityOutput ability(Ability ability) {
         return new HeroOutput.AbilityOutput(ability.getScore(), ability.getModifier());
     }
