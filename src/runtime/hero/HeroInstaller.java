@@ -7,6 +7,7 @@ import runtime.hero.api.HeroExceptionMapper;
 import runtime.hero.api.HeroResource;
 import runtime.hero.application.CreateHeroUseCase;
 import runtime.hero.application.HeroOutputMapper;
+import runtime.hero.application.ListHeroesUseCase;
 import runtime.hero.domain.HeroFactory;
 import runtime.hero.domain.HeroRepository;
 import runtime.hero.infrastructure.InMemoryHeroRepository;
@@ -26,6 +27,7 @@ public class HeroInstaller {
                 bind(HeroFactory.class).to(HeroFactory.class).in(Singleton.class);
                 bind(HeroOutputMapper.class).to(HeroOutputMapper.class).in(Singleton.class);
                 bind(CreateHeroUseCase.class).to(CreateHeroUseCase.class).in(Singleton.class);
+                bind(ListHeroesUseCase.class).to(ListHeroesUseCase.class).in(Singleton.class);
             }
         });
     }
