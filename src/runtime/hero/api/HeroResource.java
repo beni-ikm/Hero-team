@@ -1,23 +1,19 @@
 package runtime.hero.api;
 
 import jakarta.inject.Inject;
-import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import runtime.hero.api.dto.CreateHeroRequest;
-import runtime.hero.application.CreateHeroCommand;
-import runtime.hero.application.CreateHeroUseCase;
-import runtime.hero.application.HeroOutput;
+import runtime.hero.application.*;
 import runtime.shared.api.ApiException;
 import runtime.shared.api.AuthExtractor;
 import runtime.shared.api.TokenAuthenticator;
 
 import java.net.URI;
+import java.util.List;
 
 @Path("/heroes")
 @Consumes(MediaType.APPLICATION_JSON)
@@ -25,12 +21,26 @@ import java.net.URI;
 public class HeroResource {
 
     private final CreateHeroUseCase createHeroUseCase;
+    //H2
+    private final ListHeroesUseCase listHeroesUseCase;
+    //H2
     private final TokenAuthenticator tokenAuthenticator;
 
     @Inject
-    public HeroResource(CreateHeroUseCase createHeroUseCase, TokenAuthenticator tokenAuthenticator) {
+    public HeroResource(CreateHeroUseCase createHeroUseCase,
+                        ListHeroesUseCase listHeroesUseCase,
+                        TokenAuthenticator tokenAuthenticator) {
         this.createHeroUseCase = createHeroUseCase;
+        //H2
+        this.listHeroesUseCase = listHeroesUseCase;
+        //H2
         this.tokenAuthenticator = tokenAuthenticator;
+    }
+
+    @GET
+    public List<HeroSummaryOutput> listHeroes(@Context HttpHeaders headers) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        return listHeroesUseCase.execute(new ListHeroesCommand(playerId));
     }
 
     @POST
