@@ -1,0 +1,74 @@
+@host = http://localhost:8080
+
+### J1 - Créer un compte (attendu: 201 + Location)
+POST {{host}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Thorin",
+  "email": "thorin@test.ca",
+  "password": "motdepasse1"
+}
+
+### J1 - Même courriel, autre casse (attendu: 409 EMAIL_TAKEN)
+POST {{host}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Gimli",
+  "email": "THORIN@test.ca",
+  "password": "motdepasse1"
+}
+
+### J1 - Même pseudonyme, autre casse (attendu: 409 PSEUDONYM_TAKEN)
+POST {{host}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "thorin",
+  "email": "gimli@test.ca",
+  "password": "motdepasse1"
+}
+
+### J1 - Mot de passe trop court (attendu: 400 INVALID_REQUEST)
+POST {{host}}/players
+Content-Type: application/json
+
+{
+  "pseudonym": "Gimli",
+  "email": "gimli@test.ca",
+  "password": "court"
+}
+
+### J2 - Se connecter (attendu: 201, garde le jeton et l'id pour les requêtes suivantes)
+POST {{host}}/sessions
+Content-Type: application/json
+
+{
+  "email": "thorin@test.ca",
+  "password": "motdepasse1"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+    client.global.set("playerId", response.body.playerId);
+%}
+
+### J2 - Mauvais mot de passe (attendu: 401 INVALID_CREDENTIALS)
+POST {{host}}/sessions
+Content-Type: application/json
+
+{
+  "email": "thorin@test.ca",
+  "password": "mauvaismotdepasse"
+}
+
+### J3 - Voir son profil (attendu: 200; lancer la connexion avant)
+GET {{host}}/players/{{playerId}}
+Authorization: Bearer {{token}}
+
+### J3 - Sans jeton (attendu: 401 NOT_AUTHENTICATED)
+GET {{host}}/players/{{playerId}}
+
+### E1 - Catalogue d'équipement (attendu: 200)
+GET {{host}}/equipment
