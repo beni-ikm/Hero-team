@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero-team - démo de l'API</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; background: #1f2023; color: #e8e8e8; }
+  h1 { font-size: 1.4rem; }
+  section { background: #2b2c30; border-radius: 10px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  h2 { font-size: 1.05rem; margin: 0 0 .75rem; }
+  label { display: block; font-size: .85rem; margin: .5rem 0 .15rem; color: #b5b5b5; }
+  input { width: 100%; box-sizing: border-box; padding: .5rem; border-radius: 6px; border: 1px solid #444; background: #1f2023; color: inherit; }
+  button { margin-top: .75rem; padding: .5rem 1rem; border: 0; border-radius: 6px; background: #6c63ff; color: #fff; cursor: pointer; }
+  pre { background: #1f2023; padding: .75rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; min-height: 1.5rem; }
+  .ok { color: #4cd964; } .ko { color: #ff6b6b; }
+  #etat { font-size: .9rem; color: #b5b5b5; }
+</style>
+</head>
+<body>
+<h1>Hero-team - démo de l'API</h1>
+<p id="etat">Pas connecté.</p>
+
+<section>
+  <h2>J1 - Créer un compte</h2>
+  <form id="compte">
+    <label for="pseudo">Pseudonyme (3 à 20 lettres, chiffres ou _)</label><input id="pseudo" value="Thorin">
+    <label for="courriel">Courriel</label><input id="courriel" type="email" value="thorin@test.ca">
+    <label for="mdp">Mot de passe (8 caractères ou plus)</label><input id="mdp" type="password" value="motdepasse1">
+    <button>Créer le compte</button>
+  </form>
+  <pre id="sortie-compte"></pre>
+</section>
+
+<section>
+  <h2>J2 - Se connecter</h2>
+  <form id="connexion">
+    <label for="c-courriel">Courriel</label><input id="c-courriel" type="email" value="thorin@test.ca">
+    <label for="c-mdp">Mot de passe</label><input id="c-mdp" type="password" value="motdepasse1">
+    <button>Se connecter</button>
+  </form>
+  <pre id="sortie-connexion"></pre>
+</section>
+
+<section>
+  <h2>J3 - Voir mon profil</h2>
+  <button id="profil">Voir mon profil</button>
+  <pre id="sortie-profil"></pre>
+</section>
+
+<section>
+  <h2>E1 - Catalogue d'équipement</h2>
+  <button id="equipement">Voir le catalogue</button>
+  <pre id="sortie-equipement"></pre>
+</section>
+
+<script>
+  let session = null;
+
+  async function appeler(sortie, methode, chemin, corps, avecJeton) {
+    const entetes = { "Content-Type": "application/json" };
+    if (avecJeton && session) entetes["Authorization"] = "Bearer " + session.token;
+    const cible = document.getElementById(sortie);
+    try {
+      const reponse = await fetch(chemin, { method: methode, headers: entetes, body: corps ? JSON.stringify(corps) : undefined });
+      const texte = await reponse.text();
+      let json = null;
+      try { json = JSON.parse(texte); } catch (e) {}
+      cible.className = reponse.ok ? "ok" : "ko";
+      const lieu = reponse.headers.get("Location");
+      cible.textContent = reponse.status + " " + reponse.statusText + (lieu ? "\nLocation: " + lieu : "") + "\n" + (json ? JSON.stringify(json, null, 2) : texte);
+      return { ok: reponse.ok, json };
+    } catch (e) {
+      cible.className = "ko";
+      cible.textContent = "Le serveur ne répond pas.";
+      return { ok: false, json: null };
+    }
+  }
+
+  document.getElementById("compte").addEventListener("submit", e => {
+    e.preventDefault();
+    appeler("sortie-compte", "POST", "/players", {
+      pseudonym: document.getElementById("pseudo").value,
+      email: document.getElementById("courriel").value,
+      password: document.getElementById("mdp").value
+    });
+  });
+
+  document.getElementById("connexion").addEventListener("submit", async e => {
+    e.preventDefault();
+    const resultat = await appeler("sortie-connexion", "POST", "/sessions", {
+      email: document.getElementById("c-courriel").value,
+      password: document.getElementById("c-mdp").value
+    });
+    if (resultat.ok) {
+      session = resultat.json;
+      document.getElementById("etat").textContent = "Connecté (joueur " + session.playerId + ").";
+    }
+  });
+
+  document.getElementById("profil").addEventListener("click", () => {
+    if (!session) { appeler("sortie-profil", "GET", "/players/inconnu", null, false); return; }
+    appeler("sortie-profil", "GET", "/players/" + session.playerId, null, true);
+  });
+
+  document.getElementById("equipement").addEventListener("click", () => appeler("sortie-equipement", "GET", "/equipment"));
+</script>
+</body>
+</html>
