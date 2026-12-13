@@ -6,6 +6,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import runtime.hero.api.dto.AddItemRequest;
 import runtime.hero.api.dto.CreateHeroRequest;
 import runtime.hero.api.dto.EquipItemRequest;
 import runtime.hero.application.*;
@@ -32,6 +33,12 @@ public class HeroResource {
     //H7
     private final EquipItemUseCase equipItemUseCase;
     //H7
+    //H8
+    private final UnequipItemUseCase unequipItemUseCase;
+    //H8
+    //H10
+    private final AddItemToInventoryUseCase addItemToInventoryUseCase;
+    //H10
     private final TokenAuthenticator tokenAuthenticator;
 
     @Inject
@@ -39,6 +46,8 @@ public class HeroResource {
                         ListHeroesUseCase listHeroesUseCase,
                         GetHeroUseCase getHeroUseCase,
                         EquipItemUseCase equipItemUseCase,
+                        UnequipItemUseCase unequipItemUseCase,
+                        AddItemToInventoryUseCase addItemToInventoryUseCase,
                         TokenAuthenticator tokenAuthenticator) {
         this.createHeroUseCase = createHeroUseCase;
         //H2
@@ -50,6 +59,12 @@ public class HeroResource {
         //H7
         this.equipItemUseCase = equipItemUseCase;
         //H7
+        //H8
+        this.unequipItemUseCase = unequipItemUseCase;
+        //H8
+        //H10
+        this.addItemToInventoryUseCase = addItemToInventoryUseCase;
+        //H10
         this.tokenAuthenticator = tokenAuthenticator;
     }
 
@@ -91,6 +106,37 @@ public class HeroResource {
             throw new ApiException(400, "INVALID_REQUEST", "The field 'item' is required.");
         }
         return equipItemUseCase.execute(new EquipItemCommand(playerId, heroId, slot, request.item()));
+    }
+
+    //H8
+    @DELETE
+    @Path("/{heroId}/weapon")
+    public HeroOutput unequipWeapon(@Context HttpHeaders headers, @PathParam("heroId") String heroId) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        return unequipItemUseCase.execute(new UnequipItemCommand(playerId, heroId, ItemCategory.WEAPON));
+    }
+
+    //H8
+    @DELETE
+    @Path("/{heroId}/armor")
+    public HeroOutput unequipArmor(@Context HttpHeaders headers, @PathParam("heroId") String heroId) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        return unequipItemUseCase.execute(new UnequipItemCommand(playerId, heroId, ItemCategory.ARMOR));
+    }
+
+    //H10
+    @POST
+    @Path("/{heroId}/inventory")
+    public Response addItemToInventory(@Context HttpHeaders headers, @PathParam("heroId") String heroId,
+                                       AddItemRequest request) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+
+        if (request == null || request.item() == null) {
+            throw new ApiException(400, "INVALID_REQUEST", "The field 'item' is required.");
+        }
+        HeroOutput hero = addItemToInventoryUseCase.execute(
+                new AddItemToInventoryCommand(playerId, heroId, request.item()));
+        return Response.status(Response.Status.CREATED).entity(hero).build();
     }
 
     @POST

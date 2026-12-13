@@ -12,7 +12,8 @@ public class HeroExceptionMapper implements ExceptionMapper<HeroException> {
         int status = switch (e.code()) {
             case "FORBIDDEN" -> 403;
             case "HERO_NOT_FOUND" -> 404;
-            case "HERO_NAME_TAKEN", "ITEM_NOT_IN_INVENTORY" -> 409;
+            case "HERO_NAME_TAKEN", "ITEM_NOT_IN_INVENTORY", "NOTHING_EQUIPPED",
+                 "INVENTORY_FULL" -> 409;
             case "INVALID_HERO_NAME", "INVALID_ABILITY_SCORE",
                  "WRONG_EQUIPMENT_TYPE", "EQUIPMENT_NOT_ALLOWED" -> 422;
             default -> 400;

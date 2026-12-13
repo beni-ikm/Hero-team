@@ -8,7 +8,9 @@ public enum Item {
     BOW(ItemCategory.WEAPON),
     STAFF(ItemCategory.WEAPON),
     LEATHER_ARMOR(ItemCategory.ARMOR),
-    CHAIN_MAIL(ItemCategory.ARMOR);
+    CHAIN_MAIL(ItemCategory.ARMOR),
+    //H10
+    HEALING_POTION(ItemCategory.POTION);
 
     //H7
     private final ItemCategory category;
