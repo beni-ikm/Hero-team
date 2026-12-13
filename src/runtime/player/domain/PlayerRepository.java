@@ -7,4 +7,5 @@ public interface PlayerRepository {
     Optional<Player> findById(String id);
     Optional<Player> findByEmail(PlayerEmail email);
     boolean existsByEmail(String email);
+    boolean existsByPseudonym(String pseudonym);
 }

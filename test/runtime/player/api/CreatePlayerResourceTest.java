@@ -50,4 +50,26 @@ class CreatePlayerResourceTest extends JerseyTest {
         assertThat(response.getStatus()).isEqualTo(201);
         assertThat(response.getLocation().getPath()).startsWith("/players/");
     }
+
+    @Test
+    void createAccount_withEmailAlreadyUsedIgnoringCase_returns409() {
+        target("/players").request().post(Entity.json(BODY));
+
+        Response response = target("/players").request().post(Entity.json(
+                "{\"pseudonym\":\"Gimli\",\"email\":\"THORIN@test.ca\",\"password\":\"motdepasse1\"}"));
+
+        assertThat(response.getStatus()).isEqualTo(409);
+        assertThat(response.readEntity(String.class)).contains("EMAIL_TAKEN");
+    }
+
+    @Test
+    void createAccount_withPseudonymAlreadyUsedIgnoringCase_returns409() {
+        target("/players").request().post(Entity.json(BODY));
+
+        Response response = target("/players").request().post(Entity.json(
+                "{\"pseudonym\":\"THORIN\",\"email\":\"gimli@test.ca\",\"password\":\"motdepasse1\"}"));
+
+        assertThat(response.getStatus()).isEqualTo(409);
+        assertThat(response.readEntity(String.class)).contains("PSEUDONYM_TAKEN");
+    }
 }
