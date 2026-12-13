@@ -1,30 +1,88 @@
 package runtime.hero.domain;
 
+import runtime.hero.domain.abilities.Abilities;
+import runtime.hero.domain.classes.HeroClass;
+import runtime.hero.domain.equipment.Item;
+import runtime.hero.domain.equipment.ItemCategory;
+import runtime.hero.domain.exception.EquipmentNotAllowedException;
+import runtime.hero.domain.exception.ItemNotInInventoryException;
+import runtime.hero.domain.exception.WrongEquipmentTypeException;
+import runtime.hero.domain.experience.Experience;
+import runtime.hero.domain.level.Level;
 import runtime.hero.domain.name.Name;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 public class Hero {
 
     private Name name;
-    UUID uuid;
-    private String ownerId;
-    private int hp = 100;
-    private int maxHp = 100;
-    private int xp = 0;
-    private int level = 1;
-    private int baseAttack = 15;
-    private final Map<String, Integer> inventory = new HashMap<>();
 
-    public UUID uuid() {
-        return uuid;
+    private Level level;
+    private Experience experience;
+    private Health hitPoints;
+
+    private Abilities abilities;
+
+    private SpeciesTypes species;
+    private HeroClass heroClass;
+
+    private final List<Item> inventory;
+    //H7
+    private Item weapon;
+    private Item armor;
+    //H7
+
+    public Hero (HeroId id, PlayerId playerId, Name name, Level level, Experience experience,
+                 Abilities abilities, SpeciesTypes species, HeroClass heroClass) {
+        this.id = Objects.requireNonNull(id);
+        this.playerId = Objects.requireNonNull(playerId);
+        this.name = Objects.requireNonNull(name);
+        this.level = Objects.requireNonNull(level);
+        this.experience = Objects.requireNonNull(experience);
+        this.abilities = Objects.requireNonNull(abilities);
+        this.species = Objects.requireNonNull(species);
+        this.heroClass = Objects.requireNonNull(heroClass);
+        this.hitPoints = new Health(heroClass.getBaseHp() +
+                abilities.getConstitution().getModifier());
+        this.inventory = new ArrayList<>(heroClass.getStartingEquipment());
+        for (Item item : heroClass.getStartingEquipment()) {
+            putInSlot(item);
+        }
     }
 
-    public Hero(Name name) {
-        this.name = name;
+    public boolean isOwnedBy(PlayerId owner) { return playerId.equals(owner); }
+
+    //H7
+    public void equip(ItemCategory slot, Item item) {
+        if (item.getCategory() != slot) {
+            throw new WrongEquipmentTypeException(item, slot);
+        }
+        if (!heroClass.canUse(item)) {
+            throw new EquipmentNotAllowedException(heroClass, item);
+        }
+        if (!inventory.contains(item)) {
+            throw new ItemNotInInventoryException(item);
+        }
+        putInSlot(item);
     }
+
+    private void putInSlot(Item item) {
+        switch (item.getCategory()) {
+            case WEAPON -> weapon = item;
+            case ARMOR -> armor = item;
+        }
+    }
+    //H7
+
+    public HeroId getId() { return id; }
+
+    public PlayerId getPlayerId() { return playerId; }
 
     public boolean isOwnedBy(String playerId) {
         return ownerId != null && ownerId.equals(playerId);
@@ -70,6 +128,18 @@ public class Hero {
             threshold = levelingPolicy != null ? levelingPolicy.xpForNextLevel(level) : level * 100;
         }
     }
+    //H7
+    public Optional<Item> getWeapon() { return Optional.ofNullable(weapon); }
+
+    public Optional<Item> getArmor() { return Optional.ofNullable(armor); }
+
+    public List<Item> getEquipped() {
+        List<Item> equipped = new ArrayList<>();
+        getWeapon().ifPresent(equipped::add);
+        getArmor().ifPresent(equipped::add);
+        return List.copyOf(equipped);
+    }
+    //H7
 
     public boolean hasItem(String itemId) {
         return inventory.getOrDefault(itemId, 0) > 0;
