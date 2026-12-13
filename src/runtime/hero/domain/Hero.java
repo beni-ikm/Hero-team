@@ -5,7 +5,9 @@ import runtime.hero.domain.classes.HeroClass;
 import runtime.hero.domain.equipment.Item;
 import runtime.hero.domain.equipment.ItemCategory;
 import runtime.hero.domain.exception.EquipmentNotAllowedException;
+import runtime.hero.domain.exception.InventoryFullException;
 import runtime.hero.domain.exception.ItemNotInInventoryException;
+import runtime.hero.domain.exception.NothingEquippedException;
 import runtime.hero.domain.exception.WrongEquipmentTypeException;
 import runtime.hero.domain.experience.Experience;
 import runtime.hero.domain.level.Level;
@@ -21,6 +23,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class Hero {
+
+    //H10
+    public static final int INVENTORY_CAPACITY = 10;
 
     private HeroId id;
     private PlayerId playerId;
@@ -82,6 +87,27 @@ public class Hero {
         }
     }
     //H7
+
+    //H8
+    public void unequip(ItemCategory slot) {
+        if (slot == ItemCategory.WEAPON && weapon != null) {
+            weapon = null;
+        } else if (slot == ItemCategory.ARMOR && armor != null) {
+            armor = null;
+        } else {
+            throw new NothingEquippedException(slot);
+        }
+    }
+    //H8
+
+    //H10
+    public void addToInventory(Item item) {
+        if (inventory.size() >= INVENTORY_CAPACITY) {
+            throw new InventoryFullException(INVENTORY_CAPACITY);
+        }
+        inventory.add(item);
+    }
+    //H10
 
     public HeroId getId() { return id; }
 
