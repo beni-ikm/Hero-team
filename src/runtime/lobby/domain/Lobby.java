@@ -1,12 +1,7 @@
 package runtime.lobby.domain;
 
 
-import runtime.lobby.domain.exception.AlreadyMemberException;
-import runtime.lobby.domain.exception.GameAlreadyStartedException;
-import runtime.lobby.domain.exception.LobbyClosedException;
-import runtime.lobby.domain.exception.LobbyFullException;
-import runtime.lobby.domain.exception.NotHostException;
-import runtime.lobby.domain.exception.PlayersNotReadyException;
+import runtime.lobby.domain.exception.*;
 import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;
 import runtime.lobby.domain.partOfLobby.LobbyStatus;
@@ -84,6 +79,20 @@ public class Lobby {
             throw new LobbyFullException();
         }
         members.add(playerId);
+    }
+
+    public void ensureCanSelectHero(PlayerId playerId) {
+        if (status.isStarted()) {
+            throw new GameAlreadyStartedException();
+        }
+        if (!status.isOpen() || !hasMember(playerId)) {
+            throw new PlayerNotInLobbyException();
+        }
+    }
+
+    public void selectedHero(PlayerId playerId, HeroId heroId) {
+        ensureCanSelectHero(playerId);
+        selectedHeroes.put(playerId, heroId);
     }
 
     public void start(PlayerId requester) {

@@ -16,6 +16,20 @@ import runtime.shared.api.ApiExceptionMapper;
 
 public class HeroInstaller {
 
+    private final HeroRepository heroRepository;
+
+    public HeroInstaller() {
+        this(new InMemoryHeroRepository());
+    }
+
+    public HeroInstaller(HeroRepository heroRepository) {
+        this.heroRepository = heroRepository;
+    }
+
+    public HeroRepository heroRepository() {
+        return heroRepository;
+    }
+
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(HeroResource.class);
         resourceConfig.register(HeroExceptionMapper.class);

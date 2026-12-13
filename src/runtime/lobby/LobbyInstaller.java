@@ -2,19 +2,14 @@ package runtime.lobby;
 
 import org.glassfish.hk2.utilities.binding.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
-import runtime.lobby.api.LobbyExceptionMapper;
-import runtime.lobby.api.LobbyNotFoundExceptionMapper;
-import runtime.lobby.api.LobbyResource;
-import runtime.lobby.api.LobbyResponseMapper;
-import runtime.lobby.api.NotHostExceptionMapper;
-import runtime.lobby.application.GetLobbyUseCase;
-import runtime.lobby.application.JoinLobbyUseCase;
-import runtime.lobby.application.LeaveLobbyUseCase;
-import runtime.lobby.application.ListJoinableLobbiesUseCase;
-import runtime.lobby.application.LobbyOutputMapper;
+import runtime.hero.domain.HeroRepository;
+import runtime.lobby.api.*;
+import runtime.lobby.application.*;
+import runtime.lobby.application.port.HeroLookup;
 import runtime.lobby.application.port.PlayerPseudonyms;
 import runtime.lobby.domain.LobbyRepository;
 import runtime.lobby.infra.InMemoryLobbyRoomRepository;
+import runtime.lobby.infrastructure.HeroRepositoryHeroLookup;
 import runtime.lobby.infrastructure.InMemoryLobbyRepository;
 import runtime.lobby.infrastructure.LobbyPersistenceMapper;
 import runtime.lobby.infrastructure.PlayerRepositoryPseudonyms;
@@ -25,15 +20,18 @@ public class LobbyInstaller {
 
     private final LobbyRepository lobbyRepository;
     private final PlayerPseudonyms playerPseudonyms;
+    private final HeroLookup heroLookup;
 
-    public LobbyInstaller(PlayerRepository playerRepository) {
+    public LobbyInstaller(PlayerRepository playerRepository, HeroRepository heroRepository) {
         this(new InMemoryLobbyRepository(new LobbyPersistenceMapper()),
-                new PlayerRepositoryPseudonyms(playerRepository));
+                new PlayerRepositoryPseudonyms(playerRepository),
+                new HeroRepositoryHeroLookup(heroRepository));
     }
 
-    public LobbyInstaller(LobbyRepository lobbyRepository, PlayerPseudonyms playerPseudonyms) {
+    public LobbyInstaller(LobbyRepository lobbyRepository, PlayerPseudonyms playerPseudonyms, HeroLookup heroLookup) {
         this.lobbyRepository = lobbyRepository;
         this.playerPseudonyms = playerPseudonyms;
+        this.heroLookup = heroLookup;
     }
 
     public LobbyRepository lobbyRepository() {
@@ -41,18 +39,20 @@ public class LobbyInstaller {
     }
 
     public void install(ResourceConfig resourceConfig) {
-        LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerPseudonyms);
+        LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerPseudonyms, heroLookup);
         LeaveLobbyUseCase leaveLobbyUseCase = new LeaveLobbyUseCase(new InMemoryLobbyRoomRepository());
         ListJoinableLobbiesUseCase listJoinableLobbiesUseCase =
                 new ListJoinableLobbiesUseCase(lobbyRepository, outputMapper);
         GetLobbyUseCase getLobbyUseCase = new GetLobbyUseCase(lobbyRepository, outputMapper);
         JoinLobbyUseCase joinLobbyUseCase = new JoinLobbyUseCase(lobbyRepository, outputMapper);
+        SelectHeroUseCase selectHeroUseCase = new SelectHeroUseCase(lobbyRepository, heroLookup, outputMapper);
 
         resourceConfig.register(LobbyResource.class);
         resourceConfig.register(ApiExceptionMapper.class);
         resourceConfig.register(new LobbyExceptionMapper());
         resourceConfig.register(new LobbyNotFoundExceptionMapper());
         resourceConfig.register(new NotHostExceptionMapper());
+        resourceConfig.register(new HeroSelectionExceptionMapper());
 
         resourceConfig.register(new AbstractBinder() {
             @Override
@@ -61,6 +61,7 @@ public class LobbyInstaller {
                 bind(listJoinableLobbiesUseCase).to(ListJoinableLobbiesUseCase.class);
                 bind(getLobbyUseCase).to(GetLobbyUseCase.class);
                 bind(joinLobbyUseCase).to(JoinLobbyUseCase.class);
+                bind(selectHeroUseCase).to(SelectHeroUseCase.class);
                 bind(new LobbyResponseMapper()).to(LobbyResponseMapper.class);
             }
         });
