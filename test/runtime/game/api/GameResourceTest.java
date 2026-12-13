@@ -23,9 +23,11 @@ import java.util.Optional;
 import static com.google.common.truth.Truth.assertThat;
 import static runtime.lobby.domain.fixtures.LobbyBuilder.aLobby;
 
-class StartGameResourceTest extends JerseyTest {
+class GameResourceTest extends JerseyTest {
 
     private static final String HOST_TOKEN = "Bearer token-p-7f3a";
+    private static final String GUEST_TOKEN = "Bearer token-p-91bc";
+    private static final String OUTSIDER_TOKEN = "Bearer token-p-0000";
 
     @Override
     protected Application configure() {
@@ -54,9 +56,7 @@ class StartGameResourceTest extends JerseyTest {
 
     @Test
     void startGame_returnsTheFullGameWithEveryHeroAtFullHitPoints() {
-        Response response = target("lobbies/l-12/game").request()
-                .header(HttpHeaders.AUTHORIZATION, HOST_TOKEN)
-                .post(Entity.json(""));
+        Response response = startGame();
 
         assertThat(response.getStatus()).isEqualTo(201);
         GameResponse game = response.readEntity(GameResponse.class);
@@ -69,5 +69,43 @@ class StartGameResourceTest extends JerseyTest {
                 new GameResponse.Hero("h-3", "Thorin", "p-7f3a", 1, new GameResponse.HitPoints(12, 12)),
                 new GameResponse.Hero("h-8", "Eldrin", "p-91bc", 1, new GameResponse.HitPoints(10, 10)))
                 .inOrder();
+    }
+
+    @Test
+    void getGame_byAPlayerOfTheGame_showsTheSameRepresentationAsTheLaunch() {
+        GameResponse launched = startGame().readEntity(GameResponse.class);
+
+        Response response = getGame(launched.id(), GUEST_TOKEN);
+
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(response.readEntity(GameResponse.class)).isEqualTo(launched);
+    }
+
+    @Test
+    void getGame_byAPlayerWithNoHeroInTheGame_isForbidden() {
+        GameResponse launched = startGame().readEntity(GameResponse.class);
+
+        Response response = getGame(launched.id(), OUTSIDER_TOKEN);
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(response.readEntity(String.class)).contains("\"error\":\"FORBIDDEN\"");
+    }
+
+    @Test
+    void getGame_thatDoesNotExist_isNotFound() {
+        Response response = getGame("g-unknown", HOST_TOKEN);
+
+        assertThat(response.getStatus()).isEqualTo(404);
+        assertThat(response.readEntity(String.class)).contains("\"error\":\"GAME_NOT_FOUND\"");
+    }
+
+    private Response startGame() {
+        return target("lobbies/l-12/game").request()
+                .header(HttpHeaders.AUTHORIZATION, HOST_TOKEN)
+                .post(Entity.json(""));
+    }
+
+    private Response getGame(String gameId, String token) {
+        return target("games/" + gameId).request().header(HttpHeaders.AUTHORIZATION, token).get();
     }
 }
