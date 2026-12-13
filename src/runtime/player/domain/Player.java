@@ -19,4 +19,7 @@ public class Player {
     public String pseudonym() { return pseudonym; }
     public String email() { return email; }
     public String passwordHash() { return passwordHash; }
+
+
+
 }

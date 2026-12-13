@@ -18,6 +18,9 @@ public class UseItemUseCase {
     }
 
     public UseItemResult execute(UseItemCommand command) {
+        if (command.heroId() == null || command.heroId().isBlank()) {
+            throw new HeroException(400, "INVALID_REQUEST", "heroId is required.");
+        }
         if (command.itemId() == null || command.itemId().isBlank()) {
             throw new HeroException(400, "INVALID_REQUEST", "itemId is required.");
         }

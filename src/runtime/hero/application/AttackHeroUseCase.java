@@ -51,15 +51,11 @@ public class AttackHeroUseCase {
 
         heroRepository.save(attacker);
         heroRepository.save(target);
-
         int roll = dice != null ? dice.roll(20) : 10;
-
-        int attackTotal = roll + 2;
-
+        int attackTotal = roll + Math.max(0, attacker.level() - 1);
         int targetArmorClass = 12;
-
         String outcome = defeated ? "CRITICAL_HIT" : "HIT";
-
+        String gameState = defeated ? "FINISHED" : "IN_PROGRESS";
 
         return new AttackHeroResult(
                 attacker.uuid().toString(),
@@ -73,7 +69,7 @@ public class AttackHeroUseCase {
                 defeated,
                 xpGained,
                 null,
-                "IN_PROGRESS"
+                gameState
         );
     }
 

@@ -87,4 +87,19 @@ public class Hero {
         this.hp = Math.min(this.maxHp, this.hp + Math.max(0, healAmount));
         return this.hp - before;
     }
+    public Hero(UUID uuid, Name name, String ownerId) {
+        this(name);
+        this.uuid = uuid;
+        this.ownerId = ownerId;
+    }
+    public void assignOwner(String ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public void addItem(String itemId, int quantity) {
+        if (quantity <= 0) {
+            return;
+        }
+        inventory.merge(itemId, quantity, Integer::sum);
+    }
 }
