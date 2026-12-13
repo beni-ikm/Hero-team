@@ -1,16 +1,10 @@
 package runtime.hero.domain.exception;
 
-public abstract class HeroException extends RuntimeException {
+import runtime.shared.api.ApiException;
 
-    private final String code;
+public class HeroException extends ApiException {
 
-    public HeroException(String code, String message) {
-        super(message);
-        this.code = code;
+    public HeroException(int statusCode, String errorCode, String description) {
+        super(statusCode, errorCode, description);
     }
-
-    public String code() {
-        return code;
-    }
-
 }
