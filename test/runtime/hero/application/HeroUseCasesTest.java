@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HeroUseCasesTest {
 
-    static final class FakeHeroRepository implements HeroRepository {
+     final class FakeHeroRepository implements HeroRepository {
         private final Map<UUID, Hero> store = new HashMap<>();
 
         @Override

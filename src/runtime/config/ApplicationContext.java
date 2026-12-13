@@ -44,8 +44,7 @@ public class ApplicationContext {
         LobbyInstaller lobbyInstaller = new LobbyInstaller(playerRepository, heroInstaller.heroRepository());
         lobbyInstaller.install(resourceConfig);
 
-        new GameInstaller(lobbyInstaller.lobbyRepository()).install(resourceConfig);
-
+        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository()).install(resourceConfig);
         return resourceConfig;
     }
 }
