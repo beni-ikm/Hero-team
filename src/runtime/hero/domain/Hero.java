@@ -12,11 +12,10 @@ import runtime.hero.domain.exception.WrongEquipmentTypeException;
 import runtime.hero.domain.experience.Experience;
 import runtime.hero.domain.level.Level;
 import runtime.hero.domain.name.Name;
-import runtime.hero.domain.species.SpeciesTypes;
-import runtime.hero.domain.health.Health;
-import runtime.player.domain.Player;
-import runtime.player.domain.PlayerId;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -113,22 +112,50 @@ public class Hero {
 
     public PlayerId getPlayerId() { return playerId; }
 
-    public Name getName() {return name; }
+    public boolean isOwnedBy(String playerId) {
+        return ownerId != null && ownerId.equals(playerId);
+    }
 
-    public Level getLevel() {return level; }
+    public boolean isDefeated() {
+        return hp <= 0;
+    }
 
-    public Experience getExperience() { return experience; }
+    public int hp() {
+        return hp;
+    }
 
-    public Abilities getAbilities () { return abilities; }
+    public int maxHp() {
+        return maxHp;
+    }
 
-    public SpeciesTypes getSpecies() { return species; }
+    public int level() {
+        return level;
+    }
 
-    public HeroClass getHeroClass() { return heroClass; }
+    public int xp() {
+        return xp;
+    }
 
-    public Health getHitPoints() { return hitPoints; }
+    public int rollAttackDamage(Dice dice, LevelingPolicy levelingPolicy) {
+        int roll = dice != null ? dice.roll(6) : 3;
+        return Math.max(1, baseAttack + roll + (level - 1) * 2);
+    }
 
-    public List<Item> getInventory() { return List.copyOf(inventory); }
+    public void receiveDamage(int damage, LevelingPolicy levelingPolicy) {
+        this.hp = Math.max(0, this.hp - Math.max(0, damage));
+    }
 
+    public void gainXp(int amount, LevelingPolicy levelingPolicy) {
+        this.xp += Math.max(0, amount);
+        int threshold = levelingPolicy != null ? levelingPolicy.xpForNextLevel(level) : level * 100;
+        while (this.xp >= threshold) {
+            this.xp -= threshold;
+            this.level++;
+            this.maxHp += 20;
+            this.hp = this.maxHp;
+            threshold = levelingPolicy != null ? levelingPolicy.xpForNextLevel(level) : level * 100;
+        }
+    }
     //H7
     public Optional<Item> getWeapon() { return Optional.ofNullable(weapon); }
 
@@ -142,10 +169,37 @@ public class Hero {
     }
     //H7
 
-    @Override
-    public boolean equals(Object other) { return other instanceof Hero hero && id.equals(hero.id); }
+    public boolean hasItem(String itemId) {
+        return inventory.getOrDefault(itemId, 0) > 0;
+    }
 
-    @Override
-    public int hashCode() { return id.hashCode();}
+    public int healWithItem(String itemId, int healAmount) {
+        int count = inventory.getOrDefault(itemId, 0);
+        if (count <= 0) {
+            return 0;
+        }
+        if (count == 1) {
+            inventory.remove(itemId);
+        } else {
+            inventory.put(itemId, count - 1);
+        }
+        int before = this.hp;
+        this.hp = Math.min(this.maxHp, this.hp + Math.max(0, healAmount));
+        return this.hp - before;
+    }
+    public Hero(UUID uuid, Name name, String ownerId) {
+        this(name);
+        this.uuid = uuid;
+        this.ownerId = ownerId;
+    }
+    public void assignOwner(String ownerId) {
+        this.ownerId = ownerId;
+    }
 
+    public void addItem(String itemId, int quantity) {
+        if (quantity <= 0) {
+            return;
+        }
+        inventory.merge(itemId, quantity, Integer::sum);
+    }
 }
