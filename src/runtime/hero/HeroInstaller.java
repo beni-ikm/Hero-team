@@ -16,6 +16,20 @@ import runtime.shared.api.ApiExceptionMapper;
 
 public class HeroInstaller {
 
+    private final HeroRepository heroRepository;
+
+    public HeroInstaller() {
+        this(new InMemoryHeroRepository());
+    }
+
+    public HeroInstaller(HeroRepository heroRepository) {
+        this.heroRepository = heroRepository;
+    }
+
+    public HeroRepository heroRepository() {
+        return heroRepository;
+    }
+
     public void install(ResourceConfig resourceConfig) {
         resourceConfig.register(HeroResource.class);
         resourceConfig.register(HeroExceptionMapper.class);
@@ -24,7 +38,7 @@ public class HeroInstaller {
         resourceConfig.register(new AbstractBinder() {
             @Override
             protected void configure() {
-                bind(InMemoryHeroRepository.class).to(HeroRepository.class).in(Singleton.class);
+                bind(heroRepository).to(HeroRepository.class);
                 bind(HeroFactory.class).to(HeroFactory.class).in(Singleton.class);
                 bind(HeroOutputMapper.class).to(HeroOutputMapper.class).in(Singleton.class);
                 bind(CreateHeroUseCase.class).to(CreateHeroUseCase.class).in(Singleton.class);

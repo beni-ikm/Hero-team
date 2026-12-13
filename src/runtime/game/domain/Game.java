@@ -9,6 +9,7 @@ public class Game {
     private final GameId id;
     private final LobbyId lobbyId;
     private final Party party;
+    private final GameState state = GameState.IN_PROGRESS;
 
     public Game(GameId id, LobbyId lobbyId, Party party) {
         this.id = Objects.requireNonNull(id);
@@ -26,6 +27,10 @@ public class Game {
 
     public Party party() {
         return party;
+    }
+
+    public GameState state() {
+        return state;
     }
 
     @Override
