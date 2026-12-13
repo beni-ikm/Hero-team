@@ -3,6 +3,7 @@ package runtime.game.application;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import runtime.game.domain.Game;
+import runtime.game.application.port.HeroStatus;
 import runtime.game.domain.GameFactory;
 import runtime.game.domain.GameRepository;
 import runtime.lobby.domain.Lobby;
@@ -26,7 +27,8 @@ class StartGameUseCaseTest {
     private final LobbyRepository lobbyRepository = mock(LobbyRepository.class);
     private final GameRepository gameRepository = mock(GameRepository.class);
     private final StartGameUseCase useCase = new StartGameUseCase(
-            lobbyRepository, new GameFactory(), gameRepository, new GameOutputMapper());
+            lobbyRepository, new GameFactory(), gameRepository,
+            new GameOutputMapper(heroId -> new HeroStatus("Thorin", 1, 12, 12)));
 
     private final Lobby readyLobby = aLobby().withGuest().withHostReady().withGuestReady().build();
 
