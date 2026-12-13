@@ -8,16 +8,20 @@ import runtime.game.api.GameResponseMapper;
 import runtime.game.application.GameOutputMapper;
 import runtime.game.application.StartGameUseCase;
 import runtime.game.domain.GameFactory;
+import runtime.game.infrastructure.HeroRepositoryGameHeroes;
 import runtime.game.infrastructure.GamePersistenceMapper;
 import runtime.game.infrastructure.InMemoryGameRepository;
+import runtime.hero.domain.HeroRepository;
 import runtime.lobby.domain.LobbyRepository;
 
 public class GameInstaller {
 
     private final LobbyRepository lobbyRepository;
+    private final HeroRepository heroRepository;
 
-    public GameInstaller(LobbyRepository lobbyRepository) {
+    public GameInstaller(LobbyRepository lobbyRepository, HeroRepository heroRepository) {
         this.lobbyRepository = lobbyRepository;
+        this.heroRepository = heroRepository;
     }
 
     public void install(ResourceConfig resourceConfig) {
@@ -25,7 +29,7 @@ public class GameInstaller {
                 lobbyRepository,
                 new GameFactory(),
                 new InMemoryGameRepository(new GamePersistenceMapper()),
-                new GameOutputMapper());
+                new GameOutputMapper(new HeroRepositoryGameHeroes(heroRepository)));
 
         resourceConfig.register(GameResource.class);
         resourceConfig.register(new GameExceptionMapper());

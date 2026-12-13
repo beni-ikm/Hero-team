@@ -4,6 +4,7 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import runtime.equipmentV2.EquipmentInstaller;
 import runtime.game.GameInstaller;
+import runtime.hero.HeroInstaller;
 import runtime.lobby.LobbyInstaller;
 import runtime.player.domain.PasswordHasher;
 import runtime.player.domain.PlayerRepository;
@@ -32,12 +33,18 @@ public class ApplicationContext {
 
         new EquipmentInstaller().install(resourceConfig);
 
-        PlayerInstaller playerInstaller = new PlayerInstaller();
+        new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
+
+        PlayerInstaller playerInstaller = new PlayerInstaller(playerRepository, passwordHasher);
         playerInstaller.install(resourceConfig);
+
+        HeroInstaller heroInstaller = new HeroInstaller();
+        heroInstaller.install(resourceConfig);
 
         LobbyInstaller lobbyInstaller = new LobbyInstaller(playerInstaller.playerRepository());
         lobbyInstaller.install(resourceConfig);
-        new GameInstaller(lobbyInstaller.lobbyRepository()).install(resourceConfig);
+        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository())
+                .install(resourceConfig);
 
         return resourceConfig;
     }

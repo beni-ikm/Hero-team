@@ -15,10 +15,16 @@ public class Player {
         this.passwordHash = Objects.requireNonNull(passwordHash);
     }
 
-    public String id() { return id; }
-    public String pseudonym() { return pseudonym; }
-    public String email() { return email; }
-    public String passwordHash() { return passwordHash; }
+    public PlayerId playerId() { return id; }
+
+    public PlayerPseudonym playerPseudonym() { return pseudonym; }
+
+    public PlayerEmail playerEmail() { return email; }
+
+    public PlayerPassword playerPassword() { return password; }
+
+    @Override
+    public boolean equals(Object other) { return other instanceof Player player && id.equals(player.id); }
 
 
 
