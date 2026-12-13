@@ -19,4 +19,19 @@ public class InMemoryPlayerRepository implements PlayerRepository {
     public void save(Player player) {
         players.put(player.id(), player);
     }
+
+    @Override
+    public Optional<Player> findByEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+        return players.values().stream()
+                .filter(p -> email.equalsIgnoreCase(p.email()))
+                .findFirst();
+    }
+    @Override
+    public boolean existsByEmail(String email) {
+        return findByEmail(email).isPresent();
+    }
+
 }
