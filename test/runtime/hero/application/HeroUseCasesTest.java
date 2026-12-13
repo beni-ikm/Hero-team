@@ -1,62 +1,50 @@
 package runtime.hero.application;
 
 import org.junit.jupiter.api.Test;
-import runtime.hero.domain.HeroRepository;
 import runtime.hero.domain.Hero;
-import runtime.hero.domain.LevelingPolicy;
+import runtime.hero.domain.HeroFactory;
+import runtime.hero.domain.equipment.Item;
 import runtime.hero.domain.exception.HeroNotFoundException;
-import runtime.hero.domain.name.Name;
+import runtime.hero.infrastructure.InMemoryHeroRepository;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class HeroUseCasesTest {
 
-     final class FakeHeroRepository implements HeroRepository {
-        private final Map<UUID, Hero> store = new HashMap<>();
-
-        @Override
-        public void save(Hero hero) {
-            store.put(hero.uuid(), hero);
-        }
-
-        @Override
-        public Hero fetch(UUID uuid) {
-            return store.get(uuid);
-        }
-
-        @Override
-        public boolean isNameTaken(String name) {
-            return false;
-        }
+    private Hero savedHero(InMemoryHeroRepository repo) {
+        Hero hero = new HeroFactory().create(
+                "h-1", "p1", "SmokeHero", "HUMAN", "WARRIOR",
+                15, 12, 14, 8, 10, 10);
+        repo.save(hero);
+        return hero;
     }
 
     @Test
     void attackHeroThrowsWhenTargetNotFound() {
-        FakeHeroRepository repo = new FakeHeroRepository();
-        AttackHeroUseCase attack = new AttackHeroUseCase(repo, sides -> 10, new LevelingPolicy());
+        InMemoryHeroRepository repo = new InMemoryHeroRepository();
+        savedHero(repo);
+        AttackHeroUseCase attack = new AttackHeroUseCase(repo, sides -> 10);
 
         assertThrows(
                 HeroNotFoundException.class,
-                () -> attack.execute(new AttackHeroCommand(
-                        "p1", UUID.randomUUID().toString(), UUID.randomUUID().toString())));
+                () -> attack.execute(new AttackHeroCommand("p1", "h-1", "h-99")));
     }
 
     @Test
     void useItemExecutesForSavedHero() {
-        FakeHeroRepository repo = new FakeHeroRepository();
-        Hero hero = new Hero(new Name("SmokeHero"));
-        assertNotNull(hero.uuid());
-        repo.save(hero);
+        InMemoryHeroRepository repo = new InMemoryHeroRepository();
+        Hero hero = savedHero(repo);
+        hero.addToInventory(Item.HEALING_POTION);
+        hero.takeDamage(10);
 
         UseItemUseCase useItem = new UseItemUseCase(repo);
-        UseItemCommand command = new UseItemCommand("p1", hero.uuid().toString(), "potion-hp");
+        UseItemCommand command = new UseItemCommand("p1", "h-1", "HEALING_POTION");
 
-        // Adapte l'assertion si UseItemUseCase lève une exception métier précise (ex. ItemNotFoundException)
-        assertNotNull(useItem.execute(command));
+        UseItemResult result = useItem.execute(command);
+
+        assertNotNull(result);
+        assertEquals(10, result.healedAmount());
     }
 }
