@@ -1,6 +1,7 @@
 package runtime.game.domain;
 
 import runtime.lobby.domain.partOfLobby.LobbyId;
+import runtime.lobby.domain.partOfLobby.PlayerId;
 
 import java.util.Objects;
 
@@ -31,6 +32,10 @@ public class Game {
 
     public GameState state() {
         return state;
+    }
+
+    public boolean includesPlayer(PlayerId playerId) {
+        return party.includesPlayer(playerId);
     }
 
     @Override

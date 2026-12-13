@@ -22,7 +22,7 @@ public class CreateLobbyUseCaseTest {
     private final InMemoryLobbyRepository lobbyRepository =
             new InMemoryLobbyRepository(new LobbyPersistenceMapper());
 
-    private final LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerId -> Optional.empty());
+    private final LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerId -> Optional.empty(), heroId -> Optional.empty());
 
     private final CreateLobbyUseCase createLobbyUseCase =
             new CreateLobbyUseCase(
