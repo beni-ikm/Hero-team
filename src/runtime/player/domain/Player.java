@@ -22,7 +22,7 @@ public class Player {
 
     }
 
-    public static PlayerId playerId() { return id; }
+    public PlayerId playerId() { return id; }
 
     public PlayerPseudonym playerPseudonym() { return pseudonym; }
 

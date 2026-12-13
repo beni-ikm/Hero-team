@@ -6,6 +6,7 @@ import runtime.lobby.domain.exception.GameAlreadyStartedException;
 import runtime.lobby.domain.exception.LobbyClosedException;
 import runtime.lobby.domain.exception.LobbyFullException;
 import runtime.lobby.domain.exception.NotHostException;
+import runtime.lobby.domain.exception.NotEnoughPlayersException;
 import runtime.lobby.domain.exception.PlayersNotReadyException;
 import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;

@@ -32,7 +32,9 @@ public class ApplicationContext {
 
         new EquipmentInstaller().install(resourceConfig);
 
-        PlayerInstaller playerInstaller = new PlayerInstaller();
+        new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
+
+        PlayerInstaller playerInstaller = new PlayerInstaller(playerRepository, passwordHasher);
         playerInstaller.install(resourceConfig);
 
         LobbyInstaller lobbyInstaller = new LobbyInstaller(playerInstaller.playerRepository());

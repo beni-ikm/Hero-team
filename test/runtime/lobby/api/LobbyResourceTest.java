@@ -4,6 +4,7 @@ import jakarta.ws.rs.core.Application;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
+import org.glassfish.hk2.utilities.binding.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
@@ -24,11 +25,17 @@ import runtime.lobby.infrastructure.InMemoryLobbyRepository;
 import runtime.lobby.infrastructure.LobbyPersistenceMapper;
 import runtime.lobby.infrastructure.PlayerRepositoryPseudonyms;
 import runtime.player.PlayerInstaller;
+import runtime.player.domain.PasswordHasher;
+import runtime.player.infrastructure.InMemoryPlayerRepository;
+import runtime.player.infrastructure.PlayerPersistenceMapper;
 import runtime.shared.api.ApiError;
+import runtime.shared.api.TokenAuthenticator;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.mockito.Mockito.mock;
 
 class LobbyResourceTest extends JerseyTest {
 
@@ -43,9 +50,19 @@ class LobbyResourceTest extends JerseyTest {
     protected Application configure() {
         forceSet(TestProperties.CONTAINER_PORT, "0");
         lobbyRepository = new InMemoryLobbyRepository(new LobbyPersistenceMapper());
-        playerInstaller = new PlayerInstaller();
+        playerInstaller = new PlayerInstaller(
+                new InMemoryPlayerRepository(new PlayerPersistenceMapper()), mock(PasswordHasher.class));
         ResourceConfig resourceConfig = new ResourceConfig();
         playerInstaller.install(resourceConfig);
+        TokenAuthenticator devTokens = token -> Optional.of(token)
+                .filter(value -> value.startsWith("token-"))
+                .map(value -> value.substring("token-".length()));
+        resourceConfig.register(new AbstractBinder() {
+            @Override
+            protected void configure() {
+                bind(devTokens).to(TokenAuthenticator.class);
+            }
+        });
         new LobbyInstaller(lobbyRepository, new PlayerRepositoryPseudonyms(playerInstaller.playerRepository()))
                 .install(resourceConfig);
         return resourceConfig;
