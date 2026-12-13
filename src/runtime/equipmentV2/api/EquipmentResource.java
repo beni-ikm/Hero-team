@@ -1,5 +1,6 @@
 package runtime.equipmentV2.api;
 
+import jakarta.inject.Inject;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -19,7 +20,7 @@ public class EquipmentResource {
     private final EquipmentResponseMapper responseMapper;
     private final GetConsultEquipmentDetailUseCase getConsultEquipmentDetailUseCase;
 
-
+    @Inject
     public EquipmentResource(
             ConsultEquipmentUseCase consultEquipmentUseCase,
             EquipmentResponseMapper responseMapper,
@@ -31,7 +32,7 @@ public class EquipmentResource {
     }
 
     @GET
-    @Path("equipment")
+    @Path("/equipment")
     public Response getCatalogue() {
         List<EquipmentResponse> body =
                 consultEquipmentUseCase.execute().stream()
