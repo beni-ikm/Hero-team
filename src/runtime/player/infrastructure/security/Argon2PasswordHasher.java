@@ -29,7 +29,7 @@ public class Argon2PasswordHasher implements PasswordHasher {
         this.iterations = iterations;
         this.memoryKb = memoryKb;
         this.parallelism = parallelism;
-        this.argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2d);
+        this.argon2 = Argon2Factory.create(Argon2Factory.Argon2Types.ARGON2id);
     }
 
     @Override
