@@ -3,6 +3,10 @@ package runtime.hero.domain;
 import runtime.hero.domain.abilities.Abilities;
 import runtime.hero.domain.classes.HeroClass;
 import runtime.hero.domain.equipment.Item;
+import runtime.hero.domain.equipment.ItemCategory;
+import runtime.hero.domain.exception.EquipmentNotAllowedException;
+import runtime.hero.domain.exception.ItemNotInInventoryException;
+import runtime.hero.domain.exception.WrongEquipmentTypeException;
 import runtime.hero.domain.experience.Experience;
 import runtime.hero.domain.level.Level;
 import runtime.hero.domain.name.Name;
@@ -14,6 +18,7 @@ import runtime.player.domain.PlayerId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class Hero {
 
@@ -31,7 +36,10 @@ public class Hero {
     private HeroClass heroClass;
 
     private final List<Item> inventory;
-    private final List<Item> equipped;
+    //H7
+    private Item weapon;
+    private Item armor;
+    //H7
 
     public Hero (HeroId id, PlayerId playerId, Name name, Level level, Experience experience,
                  Abilities abilities, SpeciesTypes species, HeroClass heroClass) {
@@ -46,10 +54,34 @@ public class Hero {
         this.hitPoints = new Health(heroClass.getBaseHp() +
                 abilities.getConstitution().getModifier());
         this.inventory = new ArrayList<>(heroClass.getStartingEquipment());
-        this.equipped = new ArrayList<>(heroClass.getStartingEquipment());
+        for (Item item : heroClass.getStartingEquipment()) {
+            putInSlot(item);
+        }
     }
 
     public boolean isOwnedBy(PlayerId owner) { return playerId.equals(owner); }
+
+    //H7
+    public void equip(ItemCategory slot, Item item) {
+        if (item.getCategory() != slot) {
+            throw new WrongEquipmentTypeException(item, slot);
+        }
+        if (!heroClass.canUse(item)) {
+            throw new EquipmentNotAllowedException(heroClass, item);
+        }
+        if (!inventory.contains(item)) {
+            throw new ItemNotInInventoryException(item);
+        }
+        putInSlot(item);
+    }
+
+    private void putInSlot(Item item) {
+        switch (item.getCategory()) {
+            case WEAPON -> weapon = item;
+            case ARMOR -> armor = item;
+        }
+    }
+    //H7
 
     public HeroId getId() { return id; }
 
@@ -71,7 +103,18 @@ public class Hero {
 
     public List<Item> getInventory() { return List.copyOf(inventory); }
 
-    public List<Item> getEquipped() { return List.copyOf(equipped); }
+    //H7
+    public Optional<Item> getWeapon() { return Optional.ofNullable(weapon); }
+
+    public Optional<Item> getArmor() { return Optional.ofNullable(armor); }
+
+    public List<Item> getEquipped() {
+        List<Item> equipped = new ArrayList<>();
+        getWeapon().ifPresent(equipped::add);
+        getArmor().ifPresent(equipped::add);
+        return List.copyOf(equipped);
+    }
+    //H7
 
     @Override
     public boolean equals(Object other) { return other instanceof Hero hero && id.equals(hero.id); }
