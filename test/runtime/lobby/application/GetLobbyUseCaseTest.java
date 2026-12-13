@@ -27,7 +27,7 @@ class GetLobbyUseCaseTest {
     private final Map<PlayerId, String> pseudonyms = Map.of(ARIA, "Aria", BRAM, "Bram");
 
     private final GetLobbyUseCase useCase = new GetLobbyUseCase(
-            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.ofNullable(pseudonyms.get(playerId))));
+            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.ofNullable(pseudonyms.get(playerId)), heroId -> Optional.empty()));
 
     @Test
     void existingLobby_showsHostStateAndEachMemberPseudonym() {

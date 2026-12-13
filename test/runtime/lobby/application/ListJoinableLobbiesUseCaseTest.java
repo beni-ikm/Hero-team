@@ -19,7 +19,7 @@ class ListJoinableLobbiesUseCaseTest {
             new InMemoryLobbyRepository(new LobbyPersistenceMapper());
 
     private final ListJoinableLobbiesUseCase useCase = new ListJoinableLobbiesUseCase(
-            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.empty()));
+            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.empty(), heroId -> Optional.empty()));
 
     private static Lobby lobby(String id, LobbyStatus status, String... memberIds) {
         List<PlayerId> members = List.of(memberIds).stream().map(PlayerId::new).toList();
