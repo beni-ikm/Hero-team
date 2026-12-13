@@ -1,4 +1,7 @@
 package runtime.hero.api;
 
-public class UseItemRequest {
-}
+public record UseItemRequest(
+        String playerId,
+        String heroId,
+        String itemId
+) {}

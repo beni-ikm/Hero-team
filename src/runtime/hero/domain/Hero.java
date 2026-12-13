@@ -1,5 +1,7 @@
 package runtime.hero.domain;
 
+import runtime.hero.domain.name.Name;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

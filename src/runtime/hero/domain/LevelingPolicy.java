@@ -4,9 +4,9 @@ public final class LevelingPolicy {
     private static final int[] THRESHOLDS = { 0, 300, 900, 2700, 6500 };
     private static final int MAX_LEVEL = 5;
 
-    private LevelingPolicy() {}
+    public LevelingPolicy() {}
 
-    public static int targetLevelForXp(int experience) {
+    public int targetLevelForXp(int experience) {
         int level = 1;
         for (int i = 2; i <= MAX_LEVEL; i++) {
             if (experience >= THRESHOLDS[i - 1]) {
@@ -15,10 +15,13 @@ public final class LevelingPolicy {
         }
         return level;
     }
-
-    public static int hpGainPerLevel(int baseClassHp, int conModifier) {
-        return Math.max(1, (baseClassHp / 2) + conModifier);
+    public int xpForNextLevel(int level) {
+        if (level < 1) {
+            return THRESHOLDS[1];
+        }
+        if (level >= MAX_LEVEL) {
+            return Integer.MAX_VALUE;
+        }
+        return THRESHOLDS[level];
     }
-
-    int xpForNextLevel(int level) { return Math.max(1, level) * 100; }
 }

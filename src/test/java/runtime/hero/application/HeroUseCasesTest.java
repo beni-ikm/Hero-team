@@ -1,17 +1,20 @@
 package runtime.hero.application;
 
-import java.lang.reflect.Constructor;
+import org.junit.jupiter.api.Test;
+import runtime.hero.domain.HeroRepository;
+import runtime.hero.domain.Hero;
+import runtime.hero.domain.LevelingPolicy;
+import runtime.hero.domain.exception.HeroNotFoundException;
+import runtime.hero.domain.name.Name;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import runtime.hero.application.port.HeroRepository;
-import runtime.hero.application.port.UseItemCommand;
-import runtime.hero.domain.Hero;
-import runtime.hero.domain.LevelingPolicy;
-import runtime.hero.domain.Name;
-import runtime.hero.domain.exception.HeroNotFoundException;
 
-final class HeroUseCasesSmokeTest {
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class HeroUseCasesTest {
 
     static final class FakeHeroRepository implements HeroRepository {
         private final Map<UUID, Hero> store = new HashMap<>();
@@ -32,39 +35,28 @@ final class HeroUseCasesSmokeTest {
         }
     }
 
-    private static LevelingPolicy newPolicy() {
-        try {
-            Constructor<LevelingPolicy> ctor = LevelingPolicy.class.getDeclaredConstructor();
-            ctor.setAccessible(true);
-            return ctor.newInstance();
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
+    @Test
+    void attackHeroThrowsWhenTargetNotFound() {
+        FakeHeroRepository repo = new FakeHeroRepository();
+        AttackHeroUseCase attack = new AttackHeroUseCase(repo, sides -> 10, new LevelingPolicy());
+
+        assertThrows(
+                HeroNotFoundException.class,
+                () -> attack.execute(new AttackHeroCommand(
+                        "p1", UUID.randomUUID().toString(), UUID.randomUUID().toString())));
     }
 
-    public static void main(String[] args) {
+    @Test
+    void useItemExecutesForSavedHero() {
         FakeHeroRepository repo = new FakeHeroRepository();
-        LevelingPolicy policy = newPolicy();
-        AttackHeroUseCase attack = new AttackHeroUseCase(repo, sides -> 10, policy);
-
-        boolean threwNotFound = false;
-        try {
-            attack.execute(new AttackHeroCommand(
-                    "p1", UUID.randomUUID().toString(), UUID.randomUUID().toString()));
-        } catch (HeroNotFoundException expected) {
-            threwNotFound = true;
-        }
-        if (!threwNotFound) {
-            throw new AssertionError("Expected HeroNotFoundException");
-        }
-
         Hero hero = new Hero(new Name("SmokeHero"));
+        assertNotNull(hero.uuid());
         repo.save(hero);
+
         UseItemUseCase useItem = new UseItemUseCase(repo);
-        try {
-            useItem.execute(new UseItemCommand("p1", hero.uuid().toString(), "potion-hp"));
-        } catch (RuntimeException ignored) {
-            // Vérifie juste que le chemin d'exécution répond sans crash de linkage
-        }
+        UseItemCommand command = new UseItemCommand("p1", hero.uuid().toString(), "potion-hp");
+
+        // Adapte l'assertion si UseItemUseCase lève une exception métier précise (ex. ItemNotFoundException)
+        assertNotNull(useItem.execute(command));
     }
 }

@@ -3,7 +3,7 @@ package runtime.hero.application;
 import java.util.UUID;
 import runtime.hero.application.AttackHeroCommand;
 import runtime.hero.application.AttackHeroResult;
-import runtime.hero.application.port.HeroRepository;
+import runtime.hero.domain.HeroRepository;
 import runtime.hero.domain.Dice;
 import runtime.hero.domain.Hero;
 import runtime.hero.domain.LevelingPolicy;

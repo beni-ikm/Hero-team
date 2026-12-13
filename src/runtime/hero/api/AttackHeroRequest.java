@@ -1,4 +1,7 @@
 package runtime.hero.api;
 
-public class AttackHeroRequest {
-}
+public record AttackHeroRequest(
+        String attackerPlayerId,
+        String attackerHeroId,
+        String targetHeroId
+) {}

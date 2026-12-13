@@ -1,4 +1,4 @@
-package runtime.hero.application.port;
+package runtime.hero.application;
 
 public record UseItemResult(
         String heroId,

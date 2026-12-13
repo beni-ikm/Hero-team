@@ -1,9 +1,7 @@
 package runtime.hero.application;
 
 import java.util.UUID;
-import runtime.hero.application.port.HeroRepository;
-import runtime.hero.application.port.UseItemCommand;
-import runtime.hero.application.port.UseItemResult;
+import runtime.hero.domain.HeroRepository;
 import runtime.hero.domain.Hero;
 import runtime.hero.domain.exception.HeroException;
 import runtime.hero.domain.exception.HeroForbiddenException;
