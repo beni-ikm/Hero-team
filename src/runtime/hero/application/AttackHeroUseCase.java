@@ -1,27 +1,23 @@
 package runtime.hero.application;
 
-import java.util.UUID;
-import runtime.hero.application.AttackHeroCommand;
-import runtime.hero.application.AttackHeroResult;
-import runtime.hero.domain.HeroRepository;
 import runtime.hero.domain.Dice;
 import runtime.hero.domain.Hero;
-import runtime.hero.domain.LevelingPolicy;
+import runtime.hero.domain.HeroId;
+import runtime.hero.domain.HeroRepository;
 import runtime.hero.domain.exception.HeroException;
 import runtime.hero.domain.exception.HeroForbiddenException;
 import runtime.hero.domain.exception.HeroNotFoundException;
 import runtime.hero.domain.exception.HeroOutOfCombatException;
+import runtime.player.domain.PlayerId;
 
 public class AttackHeroUseCase {
 
     private final HeroRepository heroRepository;
     private final Dice dice;
-    private final LevelingPolicy levelingPolicy;
 
-    public AttackHeroUseCase(HeroRepository heroRepository, Dice dice, LevelingPolicy levelingPolicy) {
+    public AttackHeroUseCase(HeroRepository heroRepository, Dice dice) {
         this.heroRepository = heroRepository;
         this.dice = dice;
-        this.levelingPolicy = levelingPolicy;
     }
 
     public AttackHeroResult execute(AttackHeroCommand command) {
@@ -30,7 +26,7 @@ public class AttackHeroUseCase {
         }
 
         Hero attacker = fetchHero(command.attackerHeroId());
-        if (!attacker.isOwnedBy(command.playerId())) {
+        if (!attacker.isOwnedBy(new PlayerId(command.playerId()))) {
             throw new HeroForbiddenException();
         }
         if (attacker.isDefeated()) {
@@ -42,46 +38,39 @@ public class AttackHeroUseCase {
             throw new HeroOutOfCombatException("Target hero is already defeated.");
         }
 
-        int damage = attacker.rollAttackDamage(dice, levelingPolicy);
-        target.receiveDamage(damage, levelingPolicy);
+        int attackLevel = attacker.getLevel().getLevel();
+        int strengthModifier = attacker.getAbilities().getStrength().getModifier();
+        int roll = dice != null ? dice.roll(20) : 10;
+        int damage = Math.max(1, (dice != null ? dice.roll(6) : 3)
+                + strengthModifier + (attackLevel - 1) * 2);
 
+        target.takeDamage(damage);
         boolean defeated = target.isDefeated();
         int xpGained = defeated ? 50 : 15;
-        attacker.gainXp(xpGained, levelingPolicy);
+        attacker.gainExperience(xpGained);
 
         heroRepository.save(attacker);
         heroRepository.save(target);
-        int roll = dice != null ? dice.roll(20) : 10;
-        int attackTotal = roll + Math.max(0, attacker.level() - 1);
-        int targetArmorClass = 12;
-        String outcome = defeated ? "CRITICAL_HIT" : "HIT";
-        String gameState = defeated ? "FINISHED" : "IN_PROGRESS";
 
         return new AttackHeroResult(
-                attacker.uuid().toString(),
-                target.uuid().toString(),
+                attacker.getId().value(),
+                target.getId().value(),
                 roll,
-                attackTotal,
-                targetArmorClass,
-                outcome,
+                roll + Math.max(0, attackLevel - 1),
+                12,
+                defeated ? "CRITICAL_HIT" : "HIT",
                 damage,
-                new AttackHeroResult.HitPointsOutput(target.hp(), target.maxHp()),
+                new AttackHeroResult.HitPointsOutput(
+                        target.getHitPoints().getCurrentHealth(),
+                        target.getHitPoints().getMaxHealth()),
                 defeated,
                 xpGained,
                 null,
-                gameState
-        );
+                defeated ? "FINISHED" : "IN_PROGRESS");
     }
 
     private Hero fetchHero(String rawId) {
-        try {
-            Hero hero = heroRepository.fetch(UUID.fromString(rawId));
-            if (hero == null) {
-                throw new HeroNotFoundException();
-            }
-            return hero;
-        } catch (IllegalArgumentException e) {
-            throw new HeroException(400, "INVALID_REQUEST", "Invalid hero id.");
-        }
+        return heroRepository.fetchById(new HeroId(rawId))
+                .orElseThrow(() -> new HeroNotFoundException(rawId));
     }
 }

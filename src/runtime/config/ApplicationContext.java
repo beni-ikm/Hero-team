@@ -33,19 +33,18 @@ public class ApplicationContext {
 
         new EquipmentInstaller().install(resourceConfig);
 
-        new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
-
         PlayerInstaller playerInstaller = new PlayerInstaller(playerRepository, passwordHasher);
         playerInstaller.install(resourceConfig);
+
+        new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
 
         HeroInstaller heroInstaller = new HeroInstaller();
         heroInstaller.install(resourceConfig);
 
-        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerInstaller.playerRepository());
+        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerRepository, heroInstaller.heroRepository());
         lobbyInstaller.install(resourceConfig);
-        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository())
-                .install(resourceConfig);
 
+        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository()).install(resourceConfig);
         return resourceConfig;
     }
 }

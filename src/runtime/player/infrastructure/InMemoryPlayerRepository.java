@@ -40,4 +40,9 @@ public class InMemoryPlayerRepository implements PlayerRepository {
                 .map(persistenceMapper::toDomain);
     }
 
+    @Override
+    public boolean existsByEmail(String email) {
+        return false;
+    }
+
 }

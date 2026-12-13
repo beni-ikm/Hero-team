@@ -11,7 +11,7 @@ public class Main {
 
         URI baseUri = URI.create("http://0.0.0.0:" + port() + "/");
         GrizzlyHttpServerFactory.createHttpServer(baseUri, ApplicationContext.createResourceConfig());
-        System.out.printf("Restalo started at %s%n", baseUri);
+        System.out.printf("Hero started at %s%n", baseUri);
 
     }
 

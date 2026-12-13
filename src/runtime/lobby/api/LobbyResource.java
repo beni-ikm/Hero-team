@@ -1,26 +1,15 @@
 package runtime.lobby.api;
 
 import jakarta.inject.Inject;
-import jakarta.ws.rs.DELETE;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 import runtime.lobby.api.dto.LobbySummaryResponse;
-import runtime.lobby.application.GetLobbyQuery;
-import runtime.lobby.application.GetLobbyUseCase;
-import runtime.lobby.application.JoinLobbyCommand;
-import runtime.lobby.application.JoinLobbyUseCase;
-import runtime.lobby.application.LeaveLobbyCommand;
-import runtime.lobby.application.LeaveLobbyUseCase;
-import runtime.lobby.application.ListJoinableLobbiesUseCase;
-import runtime.lobby.application.LobbyOutput;
+import runtime.lobby.api.dto.SelectHeroRequest;
+import runtime.lobby.application.*;
 import runtime.shared.api.AuthExtractor;
 import runtime.shared.api.TokenAuthenticator;
 
@@ -35,6 +24,7 @@ public class LobbyResource {
     private final ListJoinableLobbiesUseCase listJoinableLobbiesUseCase;
     private final GetLobbyUseCase getLobbyUseCase;
     private final JoinLobbyUseCase joinLobbyUseCase;
+    private final SelectHeroUseCase selectHeroUseCase;
     private final LobbyResponseMapper responseMapper;
     private final TokenAuthenticator tokenAuthenticator;
 
@@ -44,12 +34,14 @@ public class LobbyResource {
             ListJoinableLobbiesUseCase listJoinableLobbiesUseCase,
             GetLobbyUseCase getLobbyUseCase,
             JoinLobbyUseCase joinLobbyUseCase,
+            SelectHeroUseCase selectHeroUseCase,
             LobbyResponseMapper responseMapper,
             TokenAuthenticator tokenAuthenticator) {
         this.leaveLobbyUseCase = leaveLobbyUseCase;
         this.listJoinableLobbiesUseCase = listJoinableLobbiesUseCase;
         this.getLobbyUseCase = getLobbyUseCase;
         this.joinLobbyUseCase = joinLobbyUseCase;
+        this.selectHeroUseCase = selectHeroUseCase;
         this.responseMapper = responseMapper;
         this.tokenAuthenticator = tokenAuthenticator;
     }
@@ -85,6 +77,21 @@ public class LobbyResource {
         LobbyOutput output = joinLobbyUseCase.execute(new JoinLobbyCommand(playerId, lobbyId));
         URI location = uriInfo.getAbsolutePathBuilder().path(playerId).build();
         return Response.created(location).entity(responseMapper.toResponse(output)).build();
+    }
+
+    @PUT
+    @Path("/{lobbyId}/players/{playerId}/hero")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response selectHero(
+            @Context HttpHeaders headers,
+            @PathParam("lobbyId") String lobbyId,
+            @PathParam("playerId") String playerId,
+            SelectHeroRequest request) {
+
+        String requesterId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        String heroId = request == null ? null : request.heroId();
+        LobbyOutput output = selectHeroUseCase.execute(new SelectHeroCommand(requesterId, lobbyId, playerId, heroId));
+        return Response.ok(responseMapper.toResponse(output)).build();
     }
 
     @DELETE
