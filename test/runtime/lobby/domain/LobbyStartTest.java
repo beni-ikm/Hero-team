@@ -3,6 +3,7 @@ package runtime.lobby.domain;
 import org.junit.jupiter.api.Test;
 import runtime.lobby.domain.exception.GameAlreadyStartedException;
 import runtime.lobby.domain.exception.LobbyClosedException;
+import runtime.lobby.domain.exception.NotEnoughPlayersException;
 import runtime.lobby.domain.exception.NotHostException;
 import runtime.lobby.domain.exception.PlayersNotReadyException;
 
@@ -26,12 +27,12 @@ class LobbyStartTest {
     }
 
     @Test
-    void start_withOnlyTheHost_isAccepted() {
+    void start_withOnlyTheHost_isRefusedAndTheLobbyStaysOpen() {
         Lobby lobby = aLobby().withHostReady().build();
 
-        lobby.start(HOST);
+        assertThrows(NotEnoughPlayersException.class, () -> lobby.start(HOST));
 
-        assertThat(lobby.status().isStarted()).isTrue();
+        assertThat(lobby.status().isOpen()).isTrue();
     }
 
     @Test
