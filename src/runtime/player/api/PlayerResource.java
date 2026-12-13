@@ -56,11 +56,10 @@ public class PlayerResource {
 
     @POST
     public Response createAccount(
-            @HeaderParam("User") @NotNull String userId,
             @NotNull @Valid CreatePlayerRequest request,
             @Context UriInfo uriInfo) {
 
-        CreatePlayerCommand command = requestMapper.toCommand(userId, request);
+        CreatePlayerCommand command = requestMapper.toCommand(request);
 
         PlayerOutput account = createAccountUseCase.execute(command);
 
