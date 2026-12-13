@@ -25,7 +25,7 @@ class JoinLobbyUseCaseTest {
             new InMemoryLobbyRepository(new LobbyPersistenceMapper());
 
     private final JoinLobbyUseCase useCase = new JoinLobbyUseCase(
-            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.empty()));
+            lobbyRepository, new LobbyOutputMapper(playerId -> Optional.empty(), heroId -> Optional.empty()));
 
     private void saveOpenLobby(String lobbyId, PlayerId host) {
         lobbyRepository.save(new Lobby(new LobbyId(lobbyId), host, List.of(host), LobbyStatus.open()));

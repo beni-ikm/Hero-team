@@ -63,7 +63,7 @@ class LobbyResourceTest extends JerseyTest {
                 bind(devTokens).to(TokenAuthenticator.class);
             }
         });
-        new LobbyInstaller(lobbyRepository, new PlayerRepositoryPseudonyms(playerInstaller.playerRepository()))
+        new LobbyInstaller(lobbyRepository, new PlayerRepositoryPseudonyms(playerInstaller.playerRepository()), heroId -> Optional.empty())
                 .install(resourceConfig);
         return resourceConfig;
     }
