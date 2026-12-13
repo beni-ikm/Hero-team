@@ -36,6 +36,7 @@ public class PlayerInstaller {
                 bind(playerRepository).to(PlayerRepository.class);
                 bind(GetPlayerProfileUseCase.class).to(GetPlayerProfileUseCase.class).in(Singleton.class);
                 bind(createAccountUseCase).to(CreatePlayerUseCase.class);
+                bind(requestMapper).to(CreatePlayerRequestMapper.class);
             }
         });
 
