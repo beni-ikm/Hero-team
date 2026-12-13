@@ -1,18 +1,11 @@
-package runtime.hero.domain;
+package runtime.hero.domain; // or runtime.hero.application.port — match your existing file location
 
-import runtime.player.domain.PlayerId;
-
-import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
 public interface HeroRepository {
-    Hero save(Hero hero);
-    Optional<Hero> fetchById(HeroId id);
-    boolean existsByNameIgnoreCase(String name);
+    void save(Hero hero);
 
-    //H2
-    List<Hero> findByPlayerId(PlayerId playerId);
-    //H2
+    Hero fetch(UUID uuid);
 
-    String nextId();
+    boolean isNameTaken(String name);
 }
