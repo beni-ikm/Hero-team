@@ -9,8 +9,6 @@ import jakarta.ws.rs.core.Response;
 import runtime.hero.api.dto.AddItemRequest;
 import runtime.hero.api.dto.CreateHeroRequest;
 import runtime.hero.api.dto.EquipItemRequest;
-import runtime.hero.api.UseItemRequest;
-import runtime.hero.api.AttackHeroRequest;
 import runtime.hero.application.*;
 import runtime.hero.domain.equipment.ItemCategory;
 import runtime.shared.api.ApiException;

@@ -7,7 +7,6 @@ import runtime.game.domain.Party;
 import runtime.game.domain.PartyMember;
 import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.LobbyId;
-import runtime.lobby.domain.partOfLobby.HeroId;
 import runtime.lobby.domain.partOfLobby.PlayerId;
 
 public class GamePersistenceMapper {

@@ -117,7 +117,7 @@ public class AttackHeroUseCase {
                 if (lobbyRepository == null) {
                     throw new IllegalStateException("Lobby repository is required to finish a game.");
                 }
-                game.finish(new runtime.lobby.domain.partOfLobby.HeroId(survivors.get(0).getId().value()));
+                game.finish(new runtime.lobby.domain.partOfLobby.HeroId(survivors.getFirst().getId().value()));
                 game.party().members().forEach(member -> {
                     Hero memberHero = heroRepository.fetchById(new HeroId(member.heroId().value())).orElseThrow();
                     memberHero.restoreHitPoints();
