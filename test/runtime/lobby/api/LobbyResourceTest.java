@@ -75,6 +75,11 @@ class LobbyResourceTest extends JerseyTest {
                 new PlayerPseudonym("Aria"),
                 new PlayerEmail("aria@mail.com"),
                 new PlayerPassword("$argon2id$hash")));
+        playerInstaller.playerRepository().save(new Player(
+                new PlayerId("p-91bc"),
+                new PlayerPseudonym("Bram"),
+                new PlayerEmail("bram@mail.com"),
+                new PlayerPassword("$argon2id$hash")));
         lobbyRepository.save(new Lobby(new LobbyId("l-12"), ARIA, List.of(ARIA), LobbyStatus.open()));    }
 
     @Test
@@ -91,6 +96,26 @@ class LobbyResourceTest extends JerseyTest {
         Response response = target("lobbies").request().get();
 
         assertThat(response.getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void createLobby_createsLobbyForAuthenticatedPlayer() {
+        playerInstaller.playerRepository().save(new Player(
+                new PlayerId("p-91bc"),
+                new PlayerPseudonym("Bram"),
+                new PlayerEmail("bram@mail.com"),
+                new PlayerPassword("$argon2id$hash")));
+
+        Response response = target("lobbies").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN)
+                .post(null);
+
+        assertThat(response.getStatus()).isEqualTo(201);
+        assertThat(response.getLocation().getPath()).startsWith("/lobbies/");
+        LobbyResponse lobby = response.readEntity(LobbyResponse.class);
+        assertThat(lobby.hostId()).isEqualTo("p-91bc");
+        assertThat(lobby.players()).hasSize(1);
+        assertThat(lobby.availableSeats()).isEqualTo(3);
     }
 
     @Test
@@ -141,5 +166,44 @@ class LobbyResourceTest extends JerseyTest {
 
         assertThat(response.getStatus()).isEqualTo(404);
         assertThat(response.readEntity(ApiError.class).error()).isEqualTo("LOBBY_NOT_FOUND");
+    }
+
+    @Test
+    void leaveLobby_returnsNoContentAndTransfersHost() {
+        target("lobbies/l-12/players").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
+
+        Response response = target("lobbies/l-12/players/p-7f3a").request()
+                .header(HttpHeaders.AUTHORIZATION, ARIA_TOKEN).delete();
+
+        assertThat(response.getStatus()).isEqualTo(204);
+        LobbyResponse lobby = target("lobbies/l-12").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).get(LobbyResponse.class);
+        assertThat(lobby.hostId()).isEqualTo("p-91bc");
+        assertThat(lobby.players()).hasSize(1);
+    }
+
+    @Test
+    void leavingAsAnotherPlayerIsForbidden() {
+        target("lobbies/l-12/players").request()
+                .header(HttpHeaders.AUTHORIZATION, BRAM_TOKEN).post(null);
+
+        Response response = target("lobbies/l-12/players/p-91bc").request()
+                .header(HttpHeaders.AUTHORIZATION, ARIA_TOKEN).delete();
+
+        assertThat(response.getStatus()).isEqualTo(403);
+        assertThat(lobbyRepository.fetchById(new LobbyId("l-12")).playerCount()).isEqualTo(2);
+    }
+
+    @Test
+    void lastPlayerLeavingClosesAndHidesTheLobbyFromTheJoinableList() {
+        Response response = target("lobbies/l-12/players/p-7f3a").request()
+                .header(HttpHeaders.AUTHORIZATION, ARIA_TOKEN).delete();
+
+        assertThat(response.getStatus()).isEqualTo(204);
+        assertThat(lobbyRepository.fetchById(new LobbyId("l-12")).status()).isEqualTo(LobbyStatus.close());
+        List<LobbySummaryResponse> lobbies = target("lobbies").request()
+                .header(HttpHeaders.AUTHORIZATION, ARIA_TOKEN).get(new GenericType<>() {});
+        assertThat(lobbies).isEmpty();
     }
 }

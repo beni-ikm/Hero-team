@@ -6,16 +6,26 @@ import org.glassfish.jersey.server.ResourceConfig;
 import runtime.hero.api.HeroExceptionMapper;
 import runtime.hero.api.HeroResource;
 import runtime.hero.application.AddItemToInventoryUseCase;
+import runtime.hero.application.AttackHeroUseCase;
 import runtime.hero.application.CreateHeroUseCase;
 import runtime.hero.application.EquipItemUseCase;
 import runtime.hero.application.GetHeroUseCase;
 import runtime.hero.application.HeroOutputMapper;
 import runtime.hero.application.ListHeroesUseCase;
 import runtime.hero.application.UnequipItemUseCase;
+import runtime.hero.application.UseItemUseCase;
 import runtime.hero.domain.HeroFactory;
 import runtime.hero.domain.HeroRepository;
+import runtime.game.infrastructure.GamePersistenceMapper;
+import runtime.game.infrastructure.InMemoryGameRepository;
+import runtime.game.domain.GameRepository;
+import runtime.lobby.domain.LobbyRepository;
+import runtime.lobby.infrastructure.InMemoryLobbyRepository;
+import runtime.lobby.infrastructure.LobbyPersistenceMapper;
 import runtime.hero.infrastructure.InMemoryHeroRepository;
 import runtime.shared.api.ApiExceptionMapper;
+
+import java.util.concurrent.ThreadLocalRandom;
 
 public class HeroInstaller {
 
@@ -34,6 +44,15 @@ public class HeroInstaller {
     }
 
     public void install(ResourceConfig resourceConfig) {
+        install(resourceConfig,
+                new InMemoryGameRepository(new GamePersistenceMapper()),
+                new InMemoryLobbyRepository(new LobbyPersistenceMapper()));
+    }
+
+    public void install(
+            ResourceConfig resourceConfig,
+            GameRepository gameRepository,
+            LobbyRepository lobbyRepository) {
         resourceConfig.register(HeroResource.class);
         resourceConfig.register(HeroExceptionMapper.class);
         resourceConfig.register(ApiExceptionMapper.class);
@@ -50,6 +69,16 @@ public class HeroInstaller {
                 bind(UnequipItemUseCase.class).to(UnequipItemUseCase.class).in(Singleton.class);
                 bind(AddItemToInventoryUseCase.class).to(AddItemToInventoryUseCase.class).in(Singleton.class);
                 bind(ListHeroesUseCase.class).to(ListHeroesUseCase.class).in(Singleton.class);
+                bind(new UseItemUseCase(
+                        heroRepository,
+                        sides -> ThreadLocalRandom.current().nextInt(1, sides + 1)))
+                        .to(UseItemUseCase.class);
+                bind(new AttackHeroUseCase(
+                        heroRepository,
+                        sides -> ThreadLocalRandom.current().nextInt(1, sides + 1),
+                        gameRepository,
+                        lobbyRepository))
+                        .to(AttackHeroUseCase.class);
             }
         });
     }

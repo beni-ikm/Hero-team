@@ -7,8 +7,8 @@ import runtime.lobby.api.*;
 import runtime.lobby.application.*;
 import runtime.lobby.application.port.HeroLookup;
 import runtime.lobby.application.port.PlayerPseudonyms;
+import runtime.lobby.domain.LobbyFactory;
 import runtime.lobby.domain.LobbyRepository;
-import runtime.lobby.infra.InMemoryLobbyRoomRepository;
 import runtime.lobby.infrastructure.HeroRepositoryHeroLookup;
 import runtime.lobby.infrastructure.InMemoryLobbyRepository;
 import runtime.lobby.infrastructure.LobbyPersistenceMapper;
@@ -40,7 +40,9 @@ public class LobbyInstaller {
 
     public void install(ResourceConfig resourceConfig) {
         LobbyOutputMapper outputMapper = new LobbyOutputMapper(playerPseudonyms, heroLookup);
-        LeaveLobbyUseCase leaveLobbyUseCase = new LeaveLobbyUseCase(new InMemoryLobbyRoomRepository());
+        CreateLobbyUseCase createLobbyUseCase =
+                new CreateLobbyUseCase(new LobbyFactory(), lobbyRepository, outputMapper);
+        LeaveLobbyUseCase leaveLobbyUseCase = new LeaveLobbyUseCase(lobbyRepository);
         ListJoinableLobbiesUseCase listJoinableLobbiesUseCase =
                 new ListJoinableLobbiesUseCase(lobbyRepository, outputMapper);
         GetLobbyUseCase getLobbyUseCase = new GetLobbyUseCase(lobbyRepository, outputMapper);
@@ -57,6 +59,7 @@ public class LobbyInstaller {
         resourceConfig.register(new AbstractBinder() {
             @Override
             protected void configure() {
+                bind(createLobbyUseCase).to(CreateLobbyUseCase.class);
                 bind(leaveLobbyUseCase).to(LeaveLobbyUseCase.class);
                 bind(listJoinableLobbiesUseCase).to(ListJoinableLobbiesUseCase.class);
                 bind(getLobbyUseCase).to(GetLobbyUseCase.class);

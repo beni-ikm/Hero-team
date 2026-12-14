@@ -1,0 +1,312 @@
+### Run the requests from top to bottom; response handlers initialize the IDs and tokens.
+### Configuration — edit these values before running
+@baseUrl = http://127.0.0.1:8080
+
+@user1Header = scratch-user-1
+@pseudonym1 = Aria
+@email1 = aria@example.com
+@password1 = change-this-password-1
+
+@user2Header = scratch-user-2
+@pseudonym2 = Bram
+@email2 = bram@example.com
+@password2 = change-this-password-2
+
+### J1 — Create player 1
+POST {{baseUrl}}/players
+Content-Type: application/json
+User: {{user1Header}}
+
+{
+  "pseudonym": "{{pseudonym1}}",
+  "email": { "value": "{{email1}}" },
+  "password": { "value": "{{password1}}" }
+}
+
+### J2 — Login player 1; saves token1 and player1Id
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "email": "{{email1}}",
+  "password": "{{password1}}"
+}
+
+> {% client.global.set("token1", response.body.token); client.global.set("player1Id", response.body.playerId); %}
+
+### J3 — Read own profile
+GET {{baseUrl}}/players/{{player1Id}}
+Authorization: Bearer {{token1}}
+
+### H1 — Create hero 1; saves hero1Id
+POST {{baseUrl}}/heroes
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "name": "HeroOne",
+  "species": "DWARF",
+  "heroClass": "WARRIOR",
+  "abilities": {
+    "strength": 15,
+    "dexterity": 12,
+    "constitution": 14,
+    "intelligence": 8,
+    "wisdom": 10,
+    "charisma": 10
+  }
+}
+
+> {% client.global.set("hero1Id", response.body.id); %}
+
+### H2 — List player 1's heroes
+GET {{baseUrl}}/heroes
+Authorization: Bearer {{token1}}
+
+### H3 — Read hero 1's full sheet
+GET {{baseUrl}}/heroes/{{hero1Id}}
+Authorization: Bearer {{token1}}
+
+### E1 — List equipment catalogue
+GET {{baseUrl}}/equipment
+
+### E2 — Read equipment detail
+GET {{baseUrl}}/equipment/longsword
+
+### E2 — Unknown equipment ID (expected: 404)
+GET {{baseUrl}}/equipment/not-a-real-equipment
+
+### L1 — Create the first lobby; saves lobbyId
+POST {{baseUrl}}/lobbies
+Authorization: Bearer {{token1}}
+
+> {% client.global.set("lobbyId", response.body.id); %}
+
+### L1 negative case — Try creating a second open lobby (expected: rejected)
+POST {{baseUrl}}/lobbies
+Authorization: Bearer {{token1}}
+
+### L2 — List joinable lobbies
+GET {{baseUrl}}/lobbies
+Authorization: Bearer {{token1}}
+
+### L2 — Read lobby detail / no work
+GET {{baseUrl}}/lobbies/{{lobbyId}}
+Authorization: Bearer {{token1}}
+
+### P3 — Try starting with one player (expected: rejected; lobby stays open)
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token1}}
+
+### J1 — Create player 2
+POST {{baseUrl}}/players
+Content-Type: application/json
+User: {{user2Header}}
+
+{
+  "pseudonym": "{{pseudonym2}}",
+  "email": { "value": "{{email2}}" },
+  "password": { "value": "{{password2}}" }
+}
+
+### J2 — Login player 2; saves token2 and player2Id
+POST {{baseUrl}}/sessions
+Content-Type: application/json
+
+{
+  "email": "{{email2}}",
+  "password": "{{password2}}"
+}
+
+> {% client.global.set("token2", response.body.token); client.global.set("player2Id", response.body.playerId); %}
+
+### J3 — Try reading player 2's profile as player 1 (expected: 403)
+GET {{baseUrl}}/players/{{player2Id}}
+Authorization: Bearer {{token1}}
+
+### H1 — Create hero 2; saves hero2Id
+POST {{baseUrl}}/heroes
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "name": "HeroTwo",
+  "species": "HUMAN",
+  "heroClass": "RANGER",
+  "abilities": {
+    "strength": 12,
+    "dexterity": 15,
+    "constitution": 12,
+    "intelligence": 10,
+    "wisdom": 12,
+    "charisma": 10
+  }
+}
+
+> {% client.global.set("hero2Id", response.body.id); %}
+
+### H3 — Try reading player 2's hero as player 1 (expected: 403)
+GET {{baseUrl}}/heroes/{{hero2Id}}
+Authorization: Bearer {{token1}}
+
+### L3 — Player 2 joins player 1's lobby
+POST {{baseUrl}}/lobbies/{{lobbyId}}/players
+Authorization: Bearer {{token2}}
+
+### L3 — Try joining twice (expected: rejected)
+POST {{baseUrl}}/lobbies/{{lobbyId}}/players
+Authorization: Bearer {{token2}}
+
+### L5 — Player 1 selects hero 1
+PUT {{baseUrl}}/lobbies/{{lobbyId}}/players/{{player1Id}}/hero
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "heroId": "{{hero1Id}}"
+}
+
+### L6 — Try starting while player 2 has no selected hero (expected: rejected)
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token1}}
+
+### L5 — Player 2 selects hero 2
+PUT {{baseUrl}}/lobbies/{{lobbyId}}/players/{{player2Id}}/hero
+Authorization: Bearer {{token2}}
+Content-Type: application/json
+
+{
+  "heroId": "{{hero2Id}}"
+}
+
+### L4 — Try removing player 2 as player 1 (expected: 403)
+DELETE {{baseUrl}}/lobbies/{{lobbyId}}/players/{{player2Id}}
+Authorization: Bearer {{token1}}
+
+### L4 — Host leaves; player 2 becomes host
+DELETE {{baseUrl}}/lobbies/{{lobbyId}}/players/{{player1Id}}
+Authorization: Bearer {{token1}}
+
+### L3 — Player 1 rejoins as a guest
+POST {{baseUrl}}/lobbies/{{lobbyId}}/players
+Authorization: Bearer {{token1}}
+
+### L5 — Player 1 selects hero 1 again after rejoining
+PUT {{baseUrl}}/lobbies/{{lobbyId}}/players/{{player1Id}}/hero
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "heroId": "{{hero1Id}}"
+}
+
+### L6 — Try starting as a non-host (expected: rejected)
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token1}}
+
+### H7 — Equip player 1's starting weapon
+PUT {{baseUrl}}/heroes/{{hero1Id}}/weapon
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "item": "LONGSWORD"
+}
+
+### H7 — Equip player 1's starting armor
+PUT {{baseUrl}}/heroes/{{hero1Id}}/armor
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "item": "CHAIN_MAIL"
+}
+
+### H8 — Unequip and re-equip the weapon
+DELETE {{baseUrl}}/heroes/{{hero1Id}}/weapon
+Authorization: Bearer {{token1}}
+
+### H8 — Re-equip the weapon
+PUT {{baseUrl}}/heroes/{{hero1Id}}/weapon
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "item": "LONGSWORD"
+}
+
+### H8 — Unequip and re-equip armor
+DELETE {{baseUrl}}/heroes/{{hero1Id}}/armor
+Authorization: Bearer {{token1}}
+
+### H8 — Re-equip armor
+PUT {{baseUrl}}/heroes/{{hero1Id}}/armor
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "item": "CHAIN_MAIL"
+}
+
+### H10 — Add a potion to player 1's inventory
+POST {{baseUrl}}/heroes/{{hero1Id}}/inventory
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "item": "HEALING_POTION"
+}
+
+### P1 — Host (player 2) starts the game; saves gameId
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token2}}
+
+> {% client.global.set("gameId", response.body.id); %}
+
+### L6 — Try starting the same lobby again (expected: rejected)
+POST {{baseUrl}}/lobbies/{{lobbyId}}/game
+Authorization: Bearer {{token2}}
+
+### P2 — Player 1 reads the game
+GET {{baseUrl}}/games/{{gameId}}
+Authorization: Bearer {{token1}}
+
+### H9 — Player 1 attacks player 2's hero
+POST {{baseUrl}}/heroes/{{hero1Id}}/attacks
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "targetHeroId": "{{hero2Id}}"
+}
+
+### H9 — Self-target is invalid (expected: 422)
+POST {{baseUrl}}/heroes/{{hero1Id}}/attacks
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "targetHeroId": "{{hero1Id}}"
+}
+
+### H6 — Use player 1's healing potion
+POST {{baseUrl}}/heroes/{{hero1Id}}/item-uses
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "equipmentId": "healing-potion"
+}
+
+### H6 — Try using the consumed potion again (expected: rejected)
+POST {{baseUrl}}/heroes/{{hero1Id}}/item-uses
+Authorization: Bearer {{token1}}
+Content-Type: application/json
+
+{
+  "equipmentId": "healing-potion"
+}
+
+### P2 — Read the game again (check state, winner, and hit points)
+GET {{baseUrl}}/games/{{gameId}}
+Authorization: Bearer {{token1}}

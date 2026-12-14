@@ -19,6 +19,17 @@ public class Health {
         currentHealth = Math.min((currentHealth + healed), maxHealth);
     }
 
+    public void increaseMaxHealth(int amount) {
+        if (amount > 0) {
+            maxHealth += amount;
+            currentHealth += amount;
+        }
+    }
+
+    public void restoreToMaximum() {
+        currentHealth = maxHealth;
+    }
+
     public int getMaxHealth () {
         return maxHealth;
     }

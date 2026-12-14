@@ -114,13 +114,17 @@ public class Hero {
     }
 
     public void gainExperience(int amount) {
-        Experience gained = experience.add(Math.max(0, amount));
-        while (gained.hasReachedMax() && !level.isMaxLevel()) {
-            int overflow = gained.overflow();
-            level = level.nextLevel();
-            gained = new Experience(level.getRequiredExperienceForNextLevel(), overflow);
+        int totalExperience = Math.addExact(experience.getCurrentExperience(), Math.max(0, amount));
+        int oldLevel = level.getLevel();
+        LevelingPolicy policy = new LevelingPolicy();
+        int targetLevel = policy.targetLevelForXp(totalExperience);
+        for (int newLevel = oldLevel + 1; newLevel <= targetLevel; newLevel++) {
+            int hitPointGain = Math.max(1,
+                    heroClass.getBaseHp() / 2 + abilities.getConstitution().getModifier());
+            hitPoints.increaseMaxHealth(hitPointGain);
         }
-        experience = gained;
+        level = new Level(targetLevel);
+        experience = new Experience(policy.xpForNextLevel(targetLevel), totalExperience);
     }
 
     public int useHealingPotion(int amount) {
@@ -130,6 +134,22 @@ public class Hero {
         int before = hitPoints.getCurrentHealth();
         hitPoints.gainHealth(amount);
         return hitPoints.getCurrentHealth() - before;
+    }
+
+    public boolean hasInventorySpace() {
+        return inventory.size() < INVENTORY_CAPACITY;
+    }
+
+    public void restoreHitPoints() {
+        hitPoints.restoreToMaximum();
+    }
+
+    public int armorClass() {
+        if (armor == Item.CHAIN_MAIL) {
+            return 16;
+        }
+        int dexterityModifier = abilities.getDexterity().getModifier();
+        return (armor == Item.LEATHER_ARMOR ? 11 : 10) + dexterityModifier;
     }
 
     public HeroId getId() { return id; }

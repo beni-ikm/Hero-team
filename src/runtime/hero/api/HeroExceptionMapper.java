@@ -11,12 +11,13 @@ public class HeroExceptionMapper implements ExceptionMapper<HeroException> {
     public Response toResponse(HeroException e) {
         int status = switch (e.code()) {
             case "FORBIDDEN" -> 403;
-            case "HERO_NOT_FOUND" -> 404;
+            case "HERO_NOT_FOUND", "TARGET_NOT_FOUND", "EQUIPMENT_NOT_FOUND" -> 404;
+            case "INVALID_HERO_NAME", "INVALID_ABILITY_SCORE", "ITEM_NOT_USABLE",
+                    "EQUIPMENT_NOT_ALLOWED", "WRONG_EQUIPMENT_TYPE", "INVALID_TARGET" -> 422;
             case "HERO_NAME_TAKEN", "ITEM_NOT_IN_INVENTORY", "NOTHING_EQUIPPED",
-                 "INVENTORY_FULL" -> 409;
-            case "INVALID_HERO_NAME", "INVALID_ABILITY_SCORE",
-                 "WRONG_EQUIPMENT_TYPE", "EQUIPMENT_NOT_ALLOWED" -> 422;
-            default -> 400;
+                    "INVENTORY_FULL", "HERO_OUT_OF_COMBAT", "HERO_NOT_IN_GAME",
+                    "TARGET_NOT_IN_SAME_GAME", "TARGET_OUT_OF_COMBAT" -> 409;
+            default -> e.statusCode();
         };
         return Response.status(status)
                 .type(MediaType.APPLICATION_JSON)

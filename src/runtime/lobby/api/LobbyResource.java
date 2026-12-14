@@ -20,6 +20,7 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 public class LobbyResource {
 
+    private final CreateLobbyUseCase createLobbyUseCase;
     private final LeaveLobbyUseCase leaveLobbyUseCase;
     private final ListJoinableLobbiesUseCase listJoinableLobbiesUseCase;
     private final GetLobbyUseCase getLobbyUseCase;
@@ -30,6 +31,7 @@ public class LobbyResource {
 
     @Inject
     public LobbyResource(
+            CreateLobbyUseCase createLobbyUseCase,
             LeaveLobbyUseCase leaveLobbyUseCase,
             ListJoinableLobbiesUseCase listJoinableLobbiesUseCase,
             GetLobbyUseCase getLobbyUseCase,
@@ -37,6 +39,7 @@ public class LobbyResource {
             SelectHeroUseCase selectHeroUseCase,
             LobbyResponseMapper responseMapper,
             TokenAuthenticator tokenAuthenticator) {
+        this.createLobbyUseCase = createLobbyUseCase;
         this.leaveLobbyUseCase = leaveLobbyUseCase;
         this.listJoinableLobbiesUseCase = listJoinableLobbiesUseCase;
         this.getLobbyUseCase = getLobbyUseCase;
@@ -44,6 +47,16 @@ public class LobbyResource {
         this.selectHeroUseCase = selectHeroUseCase;
         this.responseMapper = responseMapper;
         this.tokenAuthenticator = tokenAuthenticator;
+    }
+
+    @POST
+    public Response createLobby(
+            @Context HttpHeaders headers,
+            @Context UriInfo uriInfo) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        LobbyOutput output = createLobbyUseCase.execute(new CreateLobbyCommand(playerId));
+        URI location = uriInfo.getAbsolutePathBuilder().path(output.id()).build();
+        return Response.created(location).entity(responseMapper.toResponse(output)).build();
     }
 
     @GET
