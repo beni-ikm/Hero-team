@@ -154,4 +154,4 @@ files/                 # énoncé du projet (PDF) et répartition des rôles
 
 ## Équipe
 
-Manuel, Juba, Mads, Béni et Diego. La répartition du travail est dans `files/roles.txt`, et l'énoncé dans `files/Projet_de_session_API_RPG_A26.pdf`.
+Manuel, Juba, Madhav, Béni et Diego. La répartition du travail est dans `files/roles.txt`, et l'énoncé dans `files/Projet_de_session_API_RPG_A26.pdf`.
