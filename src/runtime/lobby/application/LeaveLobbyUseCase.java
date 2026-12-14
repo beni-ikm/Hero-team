@@ -1,19 +1,20 @@
 package runtime.lobby.application;
 
 import jakarta.inject.Inject;
-import runtime.lobby.domain.LobbyRoom;
-import runtime.lobby.domain.LobbyRoomRepository;
-import runtime.lobby.domain.LobbyState;
+import runtime.lobby.domain.Lobby;
+import runtime.lobby.domain.LobbyRepository;
+import runtime.lobby.domain.partOfLobby.LobbyId;
+import runtime.lobby.domain.partOfLobby.PlayerId;
 import runtime.shared.api.ApiException;
 
 import java.util.Objects;
 
 public class LeaveLobbyUseCase {
 
-    private final LobbyRoomRepository lobbyRepository;
+    private final LobbyRepository lobbyRepository;
 
     @Inject
-    public LeaveLobbyUseCase(LobbyRoomRepository lobbyRepository) {
+    public LeaveLobbyUseCase(LobbyRepository lobbyRepository) {
         this.lobbyRepository = Objects.requireNonNull(lobbyRepository);
     }
 
@@ -22,18 +23,13 @@ public class LeaveLobbyUseCase {
             throw new ApiException(403, "FORBIDDEN", "You can only remove yourself from a lobby.");
         }
 
-        LobbyRoom lobby = lobbyRepository.findById(command.lobbyId())
-                .orElseThrow(() -> new ApiException(404, "LOBBY_NOT_FOUND", "Lobby not found."));
-
-        if (lobby.state() == LobbyState.STARTED) {
-            throw new ApiException(409, "GAME_ALREADY_STARTED", "Cannot leave a lobby once the game has started.");
-        }
-
-        if (lobby.state() == LobbyState.CLOSED || !lobby.hasMember(command.targetPlayerId())) {
+        Lobby lobby = lobbyRepository.fetchById(new LobbyId(command.lobbyId()));
+        PlayerId target = new PlayerId(command.targetPlayerId());
+        if (!lobby.hasMember(target)) {
             throw new ApiException(404, "PLAYER_NOT_IN_LOBBY", "Player is not a member of this lobby.");
         }
 
-        lobby.removeMember(command.targetPlayerId());
+        lobby.leave(target);
         lobbyRepository.save(lobby);
     }
 }

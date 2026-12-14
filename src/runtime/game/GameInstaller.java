@@ -23,14 +23,22 @@ public class GameInstaller {
 
     private final LobbyRepository lobbyRepository;
     private final HeroRepository heroRepository;
+    private final GameRepository gameRepository;
 
     public GameInstaller(LobbyRepository lobbyRepository, HeroRepository heroRepository) {
+        this(lobbyRepository, heroRepository, new InMemoryGameRepository(new GamePersistenceMapper()));
+    }
+
+    public GameInstaller(
+            LobbyRepository lobbyRepository,
+            HeroRepository heroRepository,
+            GameRepository gameRepository) {
         this.lobbyRepository = lobbyRepository;
         this.heroRepository = heroRepository;
+        this.gameRepository = gameRepository;
     }
 
     public void install(ResourceConfig resourceConfig) {
-        GameRepository gameRepository = new InMemoryGameRepository(new GamePersistenceMapper());
         GameOutputMapper outputMapper = new GameOutputMapper(new HeroRepositoryGameHeroes(heroRepository));
         StartGameUseCase startGameUseCase =
                 new StartGameUseCase(lobbyRepository, new GameFactory(), gameRepository, outputMapper);

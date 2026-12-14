@@ -4,7 +4,12 @@ import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import runtime.equipmentV2.EquipmentInstaller;
 import runtime.game.GameInstaller;
+import runtime.game.domain.GameRepository;
+import runtime.game.infrastructure.GamePersistenceMapper;
+import runtime.game.infrastructure.InMemoryGameRepository;
 import runtime.hero.HeroInstaller;
+import runtime.hero.domain.HeroRepository;
+import runtime.hero.infrastructure.InMemoryHeroRepository;
 import runtime.lobby.LobbyInstaller;
 import runtime.player.domain.PasswordHasher;
 import runtime.player.domain.PlayerRepository;
@@ -38,13 +43,15 @@ public class ApplicationContext {
 
         new SessionInstaller(jwtSecret, playerRepository, passwordHasher).install(resourceConfig);
 
-        HeroInstaller heroInstaller = new HeroInstaller();
-        heroInstaller.install(resourceConfig);
-
-        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerRepository, heroInstaller.heroRepository());
+        HeroRepository heroRepository = new InMemoryHeroRepository();
+        LobbyInstaller lobbyInstaller = new LobbyInstaller(playerRepository, heroRepository);
+        GameRepository gameRepository = new InMemoryGameRepository(new GamePersistenceMapper());
+        HeroInstaller heroInstaller = new HeroInstaller(heroRepository);
+        heroInstaller.install(resourceConfig, gameRepository, lobbyInstaller.lobbyRepository());
         lobbyInstaller.install(resourceConfig);
 
-        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository()).install(resourceConfig);
+        new GameInstaller(lobbyInstaller.lobbyRepository(), heroInstaller.heroRepository(), gameRepository)
+                .install(resourceConfig);
         return resourceConfig;
     }
 }

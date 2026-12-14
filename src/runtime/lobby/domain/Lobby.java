@@ -19,7 +19,7 @@ public class Lobby {
     private static final int MINIMUM_PLAYERS_TO_START = 2;
 
     private final LobbyId id;
-    private final PlayerId host;
+    private PlayerId host;
     private final List<PlayerId> members;
     private final Map<PlayerId, HeroId> selectedHeroes;
     private LobbyStatus status;
@@ -95,6 +95,21 @@ public class Lobby {
         selectedHeroes.put(playerId, heroId);
     }
 
+    public void leave(PlayerId playerId) {
+        if (status.isStarted()) {
+            throw new GameAlreadyStartedException();
+        }
+        if (!members.remove(playerId)) {
+            throw new PlayerNotInLobbyException();
+        }
+        selectedHeroes.remove(playerId);
+        if (members.isEmpty()) {
+            status = LobbyStatus.close();
+        } else if (host.equals(playerId)) {
+            host = members.get(0);
+        }
+    }
+
     public void start(PlayerId requester) {
         if (status.isStarted()) {
             throw new GameAlreadyStartedException();
@@ -112,6 +127,12 @@ public class Lobby {
             throw new PlayersNotReadyException();
         }
         status = LobbyStatus.started();
+    }
+
+    public void closeAfterGame() {
+        if (status.isStarted()) {
+            status = LobbyStatus.close();
+        }
     }
 
     private boolean isHost(PlayerId playerId) {return host.equals(playerId);}

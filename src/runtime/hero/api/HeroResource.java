@@ -9,6 +9,8 @@ import jakarta.ws.rs.core.Response;
 import runtime.hero.api.dto.AddItemRequest;
 import runtime.hero.api.dto.CreateHeroRequest;
 import runtime.hero.api.dto.EquipItemRequest;
+import runtime.hero.api.UseItemRequest;
+import runtime.hero.api.AttackHeroRequest;
 import runtime.hero.application.*;
 import runtime.hero.domain.equipment.ItemCategory;
 import runtime.shared.api.ApiException;
@@ -39,6 +41,8 @@ public class HeroResource {
     //H10
     private final AddItemToInventoryUseCase addItemToInventoryUseCase;
     //H10
+    private final UseItemUseCase useItemUseCase;
+    private final AttackHeroUseCase attackHeroUseCase;
     private final TokenAuthenticator tokenAuthenticator;
 
     @Inject
@@ -48,6 +52,8 @@ public class HeroResource {
                         EquipItemUseCase equipItemUseCase,
                         UnequipItemUseCase unequipItemUseCase,
                         AddItemToInventoryUseCase addItemToInventoryUseCase,
+                        UseItemUseCase useItemUseCase,
+                        AttackHeroUseCase attackHeroUseCase,
                         TokenAuthenticator tokenAuthenticator) {
         this.createHeroUseCase = createHeroUseCase;
         //H2
@@ -65,6 +71,8 @@ public class HeroResource {
         //H10
         this.addItemToInventoryUseCase = addItemToInventoryUseCase;
         //H10
+        this.useItemUseCase = useItemUseCase;
+        this.attackHeroUseCase = attackHeroUseCase;
         this.tokenAuthenticator = tokenAuthenticator;
     }
 
@@ -155,6 +163,33 @@ public class HeroResource {
                 a.intelligence(), a.wisdom(), a.charisma()));
 
         return Response.created(URI.create("/heroes/" + hero.id())).entity(hero).build();
+    }
+
+    @POST
+    @Path("/{heroId}/item-uses")
+    public UseItemResult useItem(
+            @Context HttpHeaders headers,
+            @PathParam("heroId") String heroId,
+            UseItemRequest request) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        if (request == null || request.equipmentId() == null || request.equipmentId().isBlank()) {
+            throw new ApiException(400, "INVALID_REQUEST", "The field 'equipmentId' is required.");
+        }
+        return useItemUseCase.execute(new UseItemCommand(playerId, heroId, request.equipmentId()));
+    }
+
+    @POST
+    @Path("/{heroId}/attacks")
+    public AttackHeroResult attack(
+            @Context HttpHeaders headers,
+            @PathParam("heroId") String heroId,
+            AttackHeroRequest request) {
+        String playerId = AuthExtractor.requirePlayerId(headers, tokenAuthenticator);
+        if (request == null || request.targetHeroId() == null || request.targetHeroId().isBlank()) {
+            throw new ApiException(400, "INVALID_REQUEST", "The field 'targetHeroId' is required.");
+        }
+        return attackHeroUseCase.execute(
+                new AttackHeroCommand(playerId, heroId, request.targetHeroId()));
     }
 
 }
