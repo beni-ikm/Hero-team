@@ -1,6 +1,8 @@
 package runtime.player.application;
 
 import runtime.player.domain.*;
+import runtime.player.domain.exception.TakenPlayerEmailException;
+import runtime.player.domain.exception.TakenPlayerPseudonymException;
 
 public class CreatePlayerUseCase {
 
@@ -19,12 +21,22 @@ public class CreatePlayerUseCase {
 
     }
 
-    public PlayerOutput execute(CreatePlayerCommand command) {
+    public synchronized PlayerOutput execute(CreatePlayerCommand command) {
+
+        PlayerPseudonym pseudonym = new PlayerPseudonym(command.pseudonym());
+        PlayerEmail email = new PlayerEmail(command.email());
+
+        if (playerRepository.existsByPseudonym(pseudonym.value())) {
+            throw new TakenPlayerPseudonymException();
+        }
+        if (playerRepository.existsByEmail(email.value())) {
+            throw new TakenPlayerEmailException();
+        }
 
         Player player = new Player(
                 PlayerId.generate(),
-                new PlayerPseudonym(command.pseudonym()),
-                new PlayerEmail(command.email()),
+                pseudonym,
+                email,
                 PlayerPassword.fromRawPassword(command.password(), passwordHasher));
 
 

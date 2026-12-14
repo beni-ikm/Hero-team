@@ -42,7 +42,12 @@ public class InMemoryPlayerRepository implements PlayerRepository {
 
     @Override
     public boolean existsByEmail(String email) {
-        return false;
+        return players.values().stream().anyMatch(model -> model.email().equalsIgnoreCase(email));
+    }
+
+    @Override
+    public boolean existsByPseudonym(String pseudonym) {
+        return players.values().stream().anyMatch(model -> model.pseudonym().equalsIgnoreCase(pseudonym));
     }
 
 }

@@ -41,6 +41,8 @@ public class PlayerInstaller {
         });
 
         resourceConfig.register(new InvalidPlayerExceptionMapper());
+        resourceConfig.register(new TakenPlayerEmailExceptionMapper());
+        resourceConfig.register(new TakenPlayerPseudonymExceptionMapper());
 
     }
 }
